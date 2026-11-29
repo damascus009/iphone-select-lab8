@@ -15,7 +15,7 @@ for page in pages:
  for x in s.select('[src],link[href]'):
   h=x.get('src',x.get('href','')).split('?')[0]
   if h and not h.startswith(('http','data:')):assert Path(h).exists(),(page,h)
- scripts=[x.get('src') for x in s.select('script[src]')]
+ scripts=[x.get('src','').split('?')[0] for x in s.select('script[src]')]
  assert ('assets/js/catalog.js' in scripts)==(page=='catalog.html')
  assert ('assets/js/validation.js' in scripts)==(page=='contacts.html')
  assert any('viewer.js' in (x or '') for x in scripts)==(page=='viewer.html')
