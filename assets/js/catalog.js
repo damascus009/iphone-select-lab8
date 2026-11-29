@@ -1,7 +1,7 @@
 import { addToCart } from './cart.js';
 import { catalog } from './catalog-snapshot.mjs';
 import { loadCatalog } from './catalog-data.mjs';
-import './trade-widget.js?v=20261129b';
+import { estimateTradeIn } from './trade-in.mjs';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#mobile-model-search');
 const storageLabel=n=>n===1024?'1 ТБ':`${n} ГБ`;
@@ -41,6 +41,18 @@ $('#config-add').addEventListener('click',()=>addToCart($('#config-model').value
 document.querySelectorAll('[data-configure]').forEach(button=>button.addEventListener('click',()=>{
  $('#config-model').value=button.dataset.configure;updateConfigModel();$('#config-model').focus();$('#configurator').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }));
+const money=n=>new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH',maximumFractionDigits:0}).format(n);
+$('#trade-model').addEventListener('change',()=>{
+ const p=products.find(p=>p.id===$('#trade-model').value);options($('#trade-storage'),p?.storage||[],storageLabel);
+ $('#trade-base').textContent=p?`Умовна база ${p.name}: ${money(p.tradeBase)}.`:'Оберіть модель, щоб побачити умовну базу.';
+ $('#trade-result').textContent='Параметри змінено. Натисніть «Розрахувати оцінку».';
+});
+$('#trade-form').addEventListener('change',()=>{$('#trade-result').textContent='Параметри змінено. Натисніть «Розрахувати оцінку».';});
+$('#trade-form').addEventListener('submit',event=>{
+ event.preventDefault();try{const value=estimateTradeIn($('#trade-model').value,Number($('#trade-storage').value),$('#trade-condition').value);
+ $('#trade-result').textContent=`Умовна навчальна оцінка: ${money(value)}. Це не пропозиція викупу.`;
+ }catch(error){$('#trade-result').textContent=error.message;}
+});
 updateConfigModel();filterCards();
 // One JSON source with a generated offline copy; never silently mix catalog versions.
 loadCatalog().then(fresh=>{
