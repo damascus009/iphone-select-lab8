@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tests/
+Disallow: /lab11/
+Sitemap: https://iphone-select-lab9.vercel.app/sitemap.xml

@@ -1,0 +1,86 @@
+name: Lab12 CI and Vercel Release
+on:
+  push:
+    branches: [main, performance-audit-lab12]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lab12-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    name: Validate site and business rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: npm test
+      - run: python3 tests/release-check.py
+  deploy:
+    name: Deploy tested main to Vercel
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VERCEL_ORG_ID: team_QzR0ocwEuS92nutjQceBeW8F
+      VERCEL_PROJECT_ID: prj_8Dw162AnstPwS5Z9Ckh2cfssUENB
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Check deployment credential
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo 'Configure the VERCEL_TOKEN repository secret. Never put the token in source code.'
+            exit 1
+          fi
+      - name: Install pinned official Vercel CLI
+        run: npm install --global vercel@68.0.0
+      - name: Pull production project configuration
+        run: vercel pull --yes --environment=production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Build production artifacts
+        run: vercel build --prod
+      - name: Publish tested build
+        run: vercel deploy --prebuilt --prod --yes
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Verify published pages
+        run: |
+          curl --fail --retry 5 --retry-delay 3 https://iphone-select-lab9.vercel.app/ -o /tmp/home.html
+          grep -q 'catalog-main.js' /tmp/home.html
+          curl --fail https://iphone-select-lab9.vercel.app/robots.txt
+  lighthouse:
+    name: Audit published mobile site
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: mkdir -p reports
+      - name: Run reproducible Lighthouse audit
+        run: >-
+          npx --yes lighthouse@13.6.0 https://iphone-select-lab9.vercel.app/
+          --chrome-flags="--headless --no-sandbox"
+          --only-categories=performance,accessibility,best-practices,seo
+          --output=html --output=json --output-path=reports/mobile
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lab12-lighthouse-mobile
+          path: reports/
+          retention-days: 30
