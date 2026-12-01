@@ -54,3 +54,7 @@ header nav[aria-label="Основна навігація"]{gap:1rem}header nav[a
 
 /* Lab 12: skip rendering distant sections; preserve intrinsic space and anchor navigation. */
 @supports(content-visibility:auto){main>section:not(#hero){content-visibility:auto;contain-intrinsic-size:auto 1000px}}
+
+/* Render the complete layout before resolving any anchor destination. */
+@supports(content-visibility:auto){html:has(:target) main>section:not(#hero){content-visibility:visible;contain-intrinsic-size:none}}
+#faq,#about{scroll-margin-top:7rem}
