@@ -1,6 +1,7 @@
-import { addToCart } from './cart.js';
-import { catalog } from './catalog-snapshot.mjs';
-import { loadCatalog } from './catalog-data.mjs';
+import { addToCart } from './cart.js?v=prices1';
+import { catalog } from './catalog-snapshot.mjs?v=prices1';
+import { loadCatalog } from './catalog-data.mjs?v=prices1';
+import { formatPrice } from './cart-state.mjs?v=prices1';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
 const searchFields=[search,$('#model-search'),$('#mobile-model-search')].filter(Boolean);
@@ -27,6 +28,7 @@ function updateSummary(){
  const p=products.find(p=>p.id===$('#config-model').value);
  $('#summary-model').textContent=p?.name||'Модель не обрано';$('#summary-color').textContent=$('#config-color').value||'—';
  $('#summary-storage').textContent=$('#config-storage').value?storageLabel(Number($('#config-storage').value)):'—';
+ $('#config-price').textContent=p?`Навчальна ціна моделі: ${formatPrice(p.price)}`:'Оберіть модель, щоб побачити навчальну ціну';
  $('#config-add').disabled=!p;
 }
 function updateConfigModel(){

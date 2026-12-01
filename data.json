@@ -1,7 +1,7 @@
 {
   "version": 2,
   "checkedAt": "2026-11-22",
-  "priceNote": "Навчальний каталог. Наявність і ціни не підтверджені.",
+  "priceNote": "Умовні навчальні ціни в гривнях. Одна ціна за модель незалежно від кольору й пам’яті; це не пропозиція продажу.",
   "tradeRules": {
     "note": "Умовні навчальні суми, не ринкова оцінка. База моделі × коефіцієнт пам’яті × коефіцієнт стану; округлення до гривні.",
     "storage": {
@@ -39,7 +39,7 @@
         "A18",
         "128 ГБ · 256 ГБ · 512 ГБ"
       ],
-      "price": null,
+      "price": 36999,
       "tradeBase": 11000,
       "source": "https://support.apple.com/en-us/121029"
     },
@@ -65,7 +65,7 @@
         "A18",
         "128 ГБ · 256 ГБ · 512 ГБ"
       ],
-      "price": null,
+      "price": 41999,
       "tradeBase": 12000,
       "source": "https://support.apple.com/en-us/121030"
     },
@@ -91,7 +91,7 @@
         "A18 Pro",
         "128 ГБ · 256 ГБ · 512 ГБ · 1 ТБ"
       ],
-      "price": null,
+      "price": 49999,
       "tradeBase": 15000,
       "source": "https://support.apple.com/en-us/121031"
     },
@@ -116,7 +116,7 @@
         "A18 Pro",
         "256 ГБ · 512 ГБ · 1 ТБ"
       ],
-      "price": null,
+      "price": 59999,
       "tradeBase": 17000,
       "source": "https://support.apple.com/en-us/121032"
     },
@@ -142,7 +142,7 @@
         "A16 Bionic",
         "128 ГБ · 256 ГБ · 512 ГБ"
       ],
-      "price": null,
+      "price": 31999,
       "tradeBase": 9000,
       "source": "https://support.apple.com/en-us/111831"
     },
@@ -168,7 +168,7 @@
         "A16 Bionic",
         "128 ГБ · 256 ГБ · 512 ГБ"
       ],
-      "price": null,
+      "price": 34999,
       "tradeBase": 10000,
       "source": "https://support.apple.com/en-us/111830"
     },
@@ -194,7 +194,7 @@
         "A17 Pro",
         "128 ГБ · 256 ГБ · 512 ГБ · 1 ТБ"
       ],
-      "price": null,
+      "price": 39999,
       "tradeBase": 12000,
       "source": "https://support.apple.com/en-us/111829"
     },
@@ -219,7 +219,7 @@
         "A17 Pro",
         "256 ГБ · 512 ГБ · 1 ТБ"
       ],
-      "price": null,
+      "price": 44999,
       "tradeBase": 14000,
       "source": "https://support.apple.com/en-us/111828"
     },
@@ -246,7 +246,7 @@
         "A15 Bionic",
         "128 ГБ · 256 ГБ · 512 ГБ"
       ],
-      "price": null,
+      "price": 24999,
       "tradeBase": 7500,
       "source": "https://support.apple.com/en-us/111850"
     },
@@ -273,7 +273,7 @@
         "A15 Bionic",
         "128 ГБ · 256 ГБ · 512 ГБ"
       ],
-      "price": null,
+      "price": 27999,
       "tradeBase": 8000,
       "source": "https://support.apple.com/en-us/111854"
     }
