@@ -1,5 +1,5 @@
 /* Lab 10: independent classic script; no additional ES module/import-map ordering. */
-(() => {
+function initializeGallery() {
   'use strict';
   const root = document.querySelector('#media-lab');
   if (!root) return;
@@ -7,10 +7,9 @@
   const status = document.querySelector('#media-status');
   const region = root.querySelector('.media-swiper');
   const pause = document.querySelector('#media-pause');
-  let swiper, typed;
+  let swiper;
   let timer = null;
   let manualPause = motion.matches;
-  let typedPaused = motion.matches;
   let inView = false;
   let hoverOverride = false;
   let disposed = false;
@@ -82,14 +81,36 @@
     root.dataset.fancybox='ready';
     document.querySelector('#lightbox-status').textContent='Натисни зображення: доступні галерея, масштабування та закриття клавішею Escape.';
   } else root.dataset.fancybox='fallback';
-  const typedButton=document.querySelector('#typed-pause');
-  if (typeof window.Typed==='function' && !motion.matches) {
-    typed=new window.Typed('#media-typed',{strings:['Порівнюй моделі.','Розглядай деталі.','Обирай свій iPhone.'],typeSpeed:55,backSpeed:30,backDelay:1800,loop:true,showCursor:true});
-    typedButton.hidden=false;
-    typedButton.addEventListener('click',()=>{typedPaused=!typedPaused;typedPaused?typed.stop():typed.start();typedButton.setAttribute('aria-pressed',String(typedPaused));typedButton.setAttribute('aria-label',typedPaused?'Продовжити анімацію тексту':'Зупинити анімацію тексту');});
+  document.addEventListener('visibilitychange',update);
+  motion.addEventListener('change',()=>{if(motion.matches)manualPause=true;if(swiper)swiper.params.speed=motion.matches?0:600;update();});
+  addEventListener('pagehide',e=>{if(e.persisted){reasons.add('hidden');update();}else{disposed=true;clearTimer();observer.disconnect();swiper?.destroy(true,true);window.Fancybox?.unbind('[data-fancybox="coffee-gallery"]');}});
+  addEventListener('pageshow',()=>{reasons.delete('hidden');update();});
+}
+
+// Load the two gallery plugins only when the gallery is approached or focused.
+(() => {
+ const root=document.querySelector('#media-lab');
+ const source=document.querySelector('#gallery-dependencies');
+ if(!root||!source)return;
+ let started=false;
+ function loadAsset(element){
+  return new Promise((resolve,reject)=>{
+   const node=document.createElement(element.tagName.toLowerCase());
+   if(element.tagName==='LINK'){node.rel='stylesheet';node.href=element.href;}
+   else{node.src=element.src;node.async=true;}
+   node.onload=resolve;node.onerror=reject;document.head.append(node);
+  });
+ }
+ async function start(){
+  if(started)return;started=true;observer.disconnect();
+  try{
+   await Promise.all([...source.content.querySelectorAll('link,script')].map(loadAsset));
+   initializeGallery();
+  }catch{
+   root.dataset.fancybox='fallback';
+   document.querySelector('#media-status').textContent='Галерею показано сіткою: бібліотека тимчасово недоступна. Зображення можна відкрити за посиланнями.';
   }
-  document.addEventListener('visibilitychange',()=>{update();if(typed){if(document.hidden||typedPaused)typed.stop();else typed.start();}});
-  motion.addEventListener('change',()=>{if(motion.matches)manualPause=true;if(swiper)swiper.params.speed=motion.matches?0:600;update();if(typed && motion.matches){typed.destroy();typed=null;document.querySelector('#media-typed').textContent='Порівнюй моделі. Розглядай деталі. Обирай свій iPhone.';typedButton.hidden=true;}});
-  addEventListener('pagehide',e=>{if(e.persisted){reasons.add('hidden');update();if(typed)typed.stop();}else{disposed=true;clearTimer();observer.disconnect();swiper?.destroy(true,true);typed?.destroy();window.Fancybox?.unbind('[data-fancybox="coffee-gallery"]');}});
-  addEventListener('pageshow',()=>{reasons.delete('hidden');update();if(typed&&!typedPaused)typed.start();});
+ }
+ const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))start();},{rootMargin:'800px 0px'});
+ observer.observe(root);root.addEventListener('focusin',start,{once:true});
 })();
