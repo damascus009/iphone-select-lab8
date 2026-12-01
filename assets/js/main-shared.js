@@ -5,3 +5,14 @@ const subscription=document.querySelector('#subscribe-form');
 subscription?.addEventListener('submit',event=>{event.preventDefault();document.querySelector('#subscribe-message').textContent='Дякуємо! Це демонстраційна форма.';subscription.reset()});
 
 import './model-picker.js';
+
+// Resolve anchors after styles/fonts have formed the page's actual layout.
+function alignHashTarget() {
+ let id;
+ try { id=decodeURIComponent(location.hash.slice(1)); } catch { return; }
+ const target=id && document.getElementById(id);
+ if(target) requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+}
+window.addEventListener('hashchange',alignHashTarget);
+window.addEventListener('pageshow',alignHashTarget);
+if(document.readyState==='complete')alignHashTarget();
