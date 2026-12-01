@@ -61,3 +61,5 @@ header nav[aria-label="Основна навігація"]{gap:1rem}header nav[a
 .model-price strong{display:block;font-size:1.4rem;line-height:1.4;color:var(--color-text)}
 .model-price span{display:block;margin-top:.25rem;color:var(--color-muted)}
 #cart-total{font-size:1.5rem;font-weight:700;color:var(--color-text);margin:1.5rem 0}
+
+.cart-item-info{display:grid;gap:.4rem;min-width:0;overflow-wrap:anywhere}.cart-item-info small{color:var(--color-muted);font-size:.875rem}.cart-item-info span{margin:0!important}#config-breakdown{font-size:.875rem}#summary-accessory{text-align:right;overflow-wrap:anywhere}

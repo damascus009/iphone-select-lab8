@@ -1,7 +1,7 @@
-import { addToCart } from './cart.js?v=prices1';
-import { catalog } from './catalog-snapshot.mjs?v=prices1';
+import { addToCart } from './cart.js?v=config2';
+import { catalog } from './catalog-snapshot.mjs?v=config2';
 import { loadCatalog } from './catalog-data.mjs?v=prices1';
-import { formatPrice } from './cart-state.mjs?v=prices1';
+import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=config2';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
 const searchFields=[search,$('#model-search'),$('#mobile-model-search')].filter(Boolean);
@@ -28,17 +28,25 @@ function updateSummary(){
  const p=products.find(p=>p.id===$('#config-model').value);
  $('#summary-model').textContent=p?.name||'Модель не обрано';$('#summary-color').textContent=$('#config-color').value||'—';
  $('#summary-storage').textContent=$('#config-storage').value?storageLabel(Number($('#config-storage').value)):'—';
- $('#config-price').textContent=p?`Навчальна ціна моделі: ${formatPrice(p.price)}`:'Оберіть модель, щоб побачити навчальну ціну';
- $('#config-add').disabled=!p;
+ let config;
+ try { if(p)config=calculateConfiguration(p.id,{color:$('#config-color').value,storage:Number($('#config-storage').value),accessory:$('#config-accessory').value}); } catch {}
+ $('#summary-accessory').textContent=config?.accessoryName||'—';
+ $('#summary-price').textContent=config?formatPrice(config.price):'—';
+ $('#config-price').textContent=config?`Навчальна ціна конфігурації: ${formatPrice(config.price)}`:'Оберіть модель і сумісні параметри';
+ $('#config-breakdown').textContent=config?`База ${formatPrice(config.basePrice)} + пам’ять ${formatPrice(config.storageExtra)} + колір ${formatPrice(config.colorExtra)} + аксесуар ${formatPrice(config.accessoryExtra)}.`:'';
+ $('#config-add').disabled=!config;
 }
 function updateConfigModel(){
  const p=products.find(p=>p.id===$('#config-model').value);
- options($('#config-color'),p?.colors||[]);options($('#config-storage'),p?.storage||[],storageLabel);updateSummary();
+ options($('#config-color'),p?.colors||[],color=>`${color} (+${formatPrice(calculateConfiguration(p.id,{color}).colorExtra)})`);
+ options($('#config-storage'),p?.storage||[],size=>`${storageLabel(size)} (+${formatPrice(calculateConfiguration(p.id,{storage:size}).storageExtra)})`);
+ options($('#config-accessory'),p?accessories.map(item=>item.id):[],id=>{const item=accessories.find(item=>item.id===id);return `${item.name} (+${formatPrice(item.price)})`;});
+ updateSummary();
 }
 $('#config-model').addEventListener('change',updateConfigModel);
 $('#config-form').addEventListener('change',updateSummary);
 $('#config-form').addEventListener('submit',e=>e.preventDefault());
-$('#config-add').addEventListener('click',()=>addToCart($('#config-model').value));
+$('#config-add').addEventListener('click',()=>addToCart($('#config-model').value,{color:$('#config-color').value,storage:Number($('#config-storage').value),accessory:$('#config-accessory').value}));
 document.querySelectorAll('[data-configure]').forEach(button=>button.addEventListener('click',()=>{
  $('#config-model').value=button.dataset.configure;updateConfigModel();$('#config-model').focus();$('#configurator').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }));
