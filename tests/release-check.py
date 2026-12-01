@@ -1,4 +1,4 @@
-"""Release checks for navigation, local resources and search metadata on both pages."""
+"""Release checks for navigation, local resources and search metadata on the single-page landing."""
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
@@ -8,7 +8,7 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__(); self.path=path; self.tags=[]; self.feed(path.read_text())
     def handle_starttag(self, tag, attrs): self.tags.append((tag,dict(attrs)))
-pages={name:Page(root/name) for name in ('index.html','about.html')}
+pages={name:Page(root/name) for name in ('index.html',)}
 for name,page in pages.items():
     ids=[a['id'] for _,a in page.tags if 'id' in a]
     assert len(ids)==len(set(ids)),f'{name}: duplicate id'
@@ -26,5 +26,5 @@ for name,page in pages.items():
             if tag=='a' and u.fragment and target.name in pages:
                 assert any(x.get('id')==u.fragment for _,x in pages[target.name].tags),f'{name}: missing anchor {ref}'
 assert (root/'robots.txt').is_file()
-assert len(ET.parse(root/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))==2
-print('PASS release: 2 pages; unique IDs, headings, metadata, image dimensions, local assets, internal anchors, robots and sitemap')
+assert len(ET.parse(root/'sitemap.xml').findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))==1
+print('PASS release: 1 landing page; unique IDs, headings, metadata, image dimensions, local assets, internal anchors, robots and sitemap')
