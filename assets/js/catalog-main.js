@@ -1,4 +1,4 @@
-import { addToCart } from './cart.js?v=shop3';
+import { addToCart } from './cart.js?v=exchange1';
 import { catalog } from './catalog-snapshot.mjs?v=config2';
 import { loadCatalog } from './catalog-data.mjs?v=prices1';
 import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=config2';

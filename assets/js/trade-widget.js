@@ -1,3 +1,4 @@
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=exchange1';
 import { catalog } from './catalog-snapshot.mjs';
 import { estimateTradeIn } from './trade-in.mjs?v=20261129';
 
@@ -10,6 +11,8 @@ if (form) {
   const error = form.querySelector('#trade-error');
   const detail = form.querySelector('#trade-breakdown');
   const submit = form.querySelector('[type="submit"]');
+  const use = form.querySelector('#trade-use');
+  let selection = null;
   const money = value => new Intl.NumberFormat('uk-UA', {
     style: 'currency', currency: 'UAH', maximumFractionDigits: 0
   }).format(value);
@@ -29,6 +32,8 @@ if (form) {
   }
 
   function render() {
+    selection = null;
+    use.disabled = true;
     for (const field of [model, storage, condition]) field.removeAttribute('aria-invalid');
     error.textContent = '';
     detail.textContent = '';
@@ -46,6 +51,8 @@ if (form) {
       const size = Number(storage.value);
       const amount = estimateTradeIn(model.value, size, condition.value);
       const product = catalog.products.find(item => item.id === model.value);
+      selection = {model:model.value,storage:size,condition:condition.value};
+      use.disabled = false;
       result.textContent = `Умовна навчальна оцінка: ${money(amount)}.`;
       result.dataset.state = 'success';
       detail.textContent = `${money(product.tradeBase)} × ${catalog.tradeRules.storage[size]} × ${catalog.tradeRules.condition[condition.value]} = ${money(amount)}. Округлено до гривні.`;
@@ -62,7 +69,21 @@ if (form) {
   model.addEventListener('change', () => { updateMemory(); render(); });
   for (const event of ['input', 'change']) form.addEventListener(event, render);
   form.addEventListener('submit', event => { event.preventDefault(); render(); });
-  form.addEventListener('reset', () => setTimeout(() => { updateMemory(); render(); }, 0));
+  form.addEventListener('reset', () => { saveTradeSelection(null); setTimeout(() => { updateMemory(); render(); }, 0); });
+  use.addEventListener('click', () => {
+    render();
+    if (!selection || !saveTradeSelection(selection)) return;
+    location.hash = 'cart';
+    document.querySelector('#exchange-target')?.focus({preventScroll:true});
+  });
+  window.addEventListener('trade-selection-change', () => {
+    if (!readTradeSelection()) {
+      model.value = ''; condition.value = ''; updateMemory(); render();
+    }
+  });
+  const saved = readTradeSelection();
+  if (saved) model.value = saved.model;
   updateMemory();
+  if (saved) { storage.value = String(saved.storage); condition.value = saved.condition; }
   render();
 }

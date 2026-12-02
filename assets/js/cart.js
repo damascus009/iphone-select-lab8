@@ -1,8 +1,10 @@
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=exchange1';
+import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=exchange1';
 import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=shop3';
 import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=config2';
 import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=shop3';
 const key='iphone-select-cart-v1',list=document.querySelector('#cart-lines'),status=document.querySelector('#cart-status'),checkout=document.querySelector('#cart-checkout'),result=document.querySelector('#cart-receipt');
-let cart={};
+let cart={},exchangeTarget='';
 const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
 const write=(key,value)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}};
 let appliedDay=read('iphone-select-offer-applied')||'',seenDay=read('iphone-select-offer-seen')||'';
@@ -39,6 +41,7 @@ function render(){
  document.querySelector('#daily-offer-label').textContent=totals.offer.title+(appliedDay===totals.offer.day?' — застосовано':'');
  document.querySelector('#daily-offer-description').textContent=totals.offer.description;
  if(!total){const empty=document.createElement('li');empty.textContent='Кошик порожній. Оберіть модель у каталозі.';list.append(empty);}
+ renderExchange();
 }
 function update(id,quantity){
  const reason=cartLimitMessage(cart,id,quantity);
@@ -55,11 +58,54 @@ document.querySelectorAll('[data-add-cart]').forEach(button=>button.addEventList
 checkout?.addEventListener('click',()=>{
  if(!cartCount(cart))return;
  const totals=offerTotals(cart,appliedDay);
- result.textContent=receipt(cart,totals.discount);result.hidden=true;
- order={startedAt:Date.now(),text:result.textContent};write('iphone-select-demo-order',JSON.stringify(order));renderOrder();
+ startOrder(receipt(cart,totals.discount));
+});
+function renderExchange(){
+ const trade=readTradeSelection(),select=document.querySelector('#exchange-target');
+ if(!select)return;
+ const entries=Object.keys(cart);
+ select.replaceChildren(new Option(entries.length?'Оберіть товар із кошика':'Спочатку додайте товар у кошик',''));
+ for(const id of entries){const config=configurationForKey(id);select.add(new Option(`${config.name} · ${configurationDescription(config)} · ${formatPrice(config.price)}`,id));}
+ if(!entries.includes(exchangeTarget))exchangeTarget='';
+ if(!exchangeTarget&&entries.length===1)exchangeTarget=entries[0];
+ select.value=exchangeTarget;select.disabled=!entries.length;
+ document.querySelector('#exchange-device').textContent=trade?`Ваш iPhone: ${tradeDescription(trade)}. Навчальна оцінка: ${formatPrice(trade.amount)}.`:'Спочатку оціни свій iPhone у секції Trade-in.';
+ document.querySelector('#exchange-clear').hidden=!trade;
+ const quote=exchangeQuote(cart,exchangeTarget,trade);
+ document.querySelector('#exchange-totals').hidden=!quote;
+ const confirm=document.querySelector('#exchange-confirm');confirm.disabled=!quote;
+ const note=document.querySelector('#exchange-note');
+ if(quote){
+  document.querySelector('#exchange-price').textContent=formatPrice(quote.target.price);
+  document.querySelector('#exchange-credit').textContent='−'+formatPrice(quote.credit);
+  document.querySelector('#exchange-due').textContent=formatPrice(quote.due);
+  confirm.textContent=`Обміняти з доплатою ${formatPrice(quote.due)}`;
+  note.textContent=quote.unused?`Оцінка перевищує ціну товару на ${formatPrice(quote.unused)}. Доплата — 0 грн; різниця не виплачується.`:'Обмін застосовується до однієї одиниці вибраного товару.';
+ }else{
+  confirm.textContent='Обміняти з доплатою';
+  note.textContent=!trade?'Збережи оцінку кнопкою «Використати оцінку для обміну» у Trade-in.':!entries.length?'Додай бажаний iPhone із каталогу або конфігуратора у кошик.':'Вибери товар, щоб побачити доплату.';
+ }
+}
+document.querySelector('#exchange-target').addEventListener('change',event=>{exchangeTarget=event.target.value;renderExchange();});
+document.querySelector('#exchange-clear').addEventListener('click',()=>saveTradeSelection(null));
+window.addEventListener('trade-selection-change',renderExchange);
+document.querySelector('#exchange-confirm').addEventListener('click',()=>{
+ const quote=exchangeQuote(cart,exchangeTarget,readTradeSelection());
+ if(!quote){renderExchange();return;}
+ const text=exchangeReceipt(quote);
+ // Move exactly one selected unit into the order, leaving all other cart items.
+ if(!update(exchangeTarget,cart[exchangeTarget]-1))return;
+ saveTradeSelection(null);
+ status.textContent='Навчальний обмін оформлено. Один товар перенесено в замовлення; інші залишилися в кошику.';
+ startOrder(text);
+});
+function startOrder(text){
+ result.textContent=text;result.hidden=true;
+ order={startedAt:Date.now(),text};write('iphone-select-demo-order',JSON.stringify(order));renderOrder();
+ document.querySelector('#demo-delivery details').open=true;
  const title=document.querySelector('#delivery-title');title.setAttribute('tabindex','-1');title.focus({preventScroll:true});
  document.querySelector('#demo-delivery').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-});
+}
 window.addEventListener('storage',event=>{if(event.key!==key)return;try{cart=cleanCart(JSON.parse(event.newValue));}catch{cart={};}if(result)result.hidden=true;render();});
 render();
 
@@ -80,7 +126,7 @@ document.querySelector('#offer-apply').addEventListener('click',()=>{
 document.querySelector('#offer-remove').addEventListener('click',()=>{appliedDay='';write('iphone-select-offer-applied','');render();});
 offerDialog.querySelectorAll('[data-close-offer]').forEach(button=>button.addEventListener('click',()=>offerDialog.close()));
 offerDialog.addEventListener('close',()=>document.documentElement.classList.remove('model-picker-open'));
-function maybeShowOffer(){if(location.hash==='#cart'&&cartCount(cart)&&seenDay!==dailyOffer().day)showOffer();}
+function maybeShowOffer(){if(order||readTradeSelection())return;if(location.hash==='#cart'&&cartCount(cart)&&seenDay!==dailyOffer().day)showOffer();}
 window.addEventListener('hashchange',maybeShowOffer);
 setTimeout(maybeShowOffer,800);
 setInterval(()=>{if(currentDay!==dailyOffer().day){currentDay=dailyOffer().day;offerDialog.close();render();status.textContent='Пропозиція дня змінилася. Перегляньте нові умови.';}},30000);
