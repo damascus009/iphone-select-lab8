@@ -1,9 +1,9 @@
 import {configurationForKey} from './pricing.mjs?v=config2';
-import {cartTotal,cleanCart} from './cart-state.mjs?v=shop3';
+import {cartTotal,cleanCart} from './cart-state.mjs?v=trade-layout2';
 
 export const OFFERS=Object.freeze([
- {id:'gift',title:'Подарунковий сертифікат',description:'Мінус 1 000 грн від навчальної суми кошика.',label:'Сертифікат 1 000 грн'},
- {id:'percent',title:'День вигідного вибору',description:'Знижка 5% на навчальний кошик, максимум 3 000 грн.',label:'Знижка 5% (до 3 000 грн)'},
+ {id:'gift',title:'Подарунковий сертифікат',description:'Мінус 1 000 грн від суми кошика.',label:'Сертифікат 1 000 грн'},
+ {id:'percent',title:'День вигідного вибору',description:'Знижка 5% на кошик, максимум 3 000 грн.',label:'Знижка 5% (до 3 000 грн)'},
  {id:'accessory',title:'День аксесуарів',description:'Знижка 50% на аксесуари в конфігураціях, максимум 2 000 грн. Без аксесуарів знижка становить 0 грн.',label:'−50% на аксесуари (до 2 000 грн)'}
 ]);
 export function dailyOffer(now=new Date()){

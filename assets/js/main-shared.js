@@ -1,6 +1,7 @@
 const menu=document.querySelector('#mobile-menu');
 menu?.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu.open=false}));
 menu?.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}});
+document.querySelector('.mobile-cart-link')?.addEventListener('click',()=>{if(menu)menu.open=false});
 const subscription=document.querySelector('#subscribe-form');
 subscription?.addEventListener('submit',event=>{event.preventDefault();document.querySelector('#subscribe-message').textContent='Дякуємо! Це демонстраційна форма.';subscription.reset()});
 

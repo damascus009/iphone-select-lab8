@@ -1,4 +1,4 @@
-import { addToCart } from './cart.js?v=exchange1';
+import { addToCart } from './cart.js?v=trade-layout2';
 import { catalog } from './catalog-snapshot.mjs?v=config2';
 import { loadCatalog } from './catalog-data.mjs?v=prices1';
 import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=config2';
@@ -32,7 +32,7 @@ function updateSummary(){
  try { if(p)config=calculateConfiguration(p.id,{color:$('#config-color').value,storage:Number($('#config-storage').value),accessory:$('#config-accessory').value}); } catch {}
  $('#summary-accessory').textContent=config?.accessoryName||'—';
  $('#summary-price').textContent=config?formatPrice(config.price):'—';
- $('#config-price').textContent=config?`Навчальна ціна конфігурації: ${formatPrice(config.price)}`:'Оберіть модель і сумісні параметри';
+ $('#config-price').textContent=config?`Ціна конфігурації: ${formatPrice(config.price)}`:'Оберіть модель і сумісні параметри';
  $('#config-breakdown').textContent=config?`База ${formatPrice(config.basePrice)} + пам’ять ${formatPrice(config.storageExtra)} + колір ${formatPrice(config.colorExtra)} + аксесуар ${formatPrice(config.accessoryExtra)}.`:'';
  $('#config-add').disabled=!config;
 }

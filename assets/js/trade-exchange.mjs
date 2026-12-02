@@ -21,5 +21,5 @@ export function exchangeQuote(cart,targetKey,selection){
  return {trade,target,credit,due:target.price-credit,unused:trade.amount-credit};
 }
 export function exchangeReceipt(quote){
- return `Навчальний обмін — 1 пристрій на 1 товар\nОтримуєте: ${quote.target.name} (${configurationDescription(quote.target)})\nЦіна товару: ${formatPrice(quote.target.price)}\nПередаєте: ${tradeDescription(quote.trade)}\nОцінка вашого iPhone: ${formatPrice(quote.trade.amount)}\nЗараховано за обмін: ${formatPrice(quote.credit)}\nДоплата: ${formatPrice(quote.due)}\nНевикористана частина оцінки: ${formatPrice(quote.unused)} (не виплачується)\nПропозиція дня не поєднується з обміном. Решта кошика оформлюється окремо.\nЦе навчальна симуляція: реальна оплата, передача пристроїв і доставка не виконуються. Заявка нікуди не надсилається.`;
+ return `Обмін — 1 пристрій на 1 товар\nОтримуєте: ${quote.target.name} (${configurationDescription(quote.target)})\nЦіна товару: ${formatPrice(quote.target.price)}\nПередаєте: ${tradeDescription(quote.trade)}\nОцінка вашого iPhone: ${formatPrice(quote.trade.amount)}\nЗараховано за обмін: ${formatPrice(quote.credit)}\nДоплата: ${formatPrice(quote.due)}`;
 }

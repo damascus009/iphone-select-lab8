@@ -1,4 +1,4 @@
-import {cleanTradeSelection} from './trade-exchange.mjs?v=exchange1';
+import {cleanTradeSelection} from './trade-exchange.mjs?v=trade-layout2';
 const key='iphone-select-trade-selection-v1';
 let fallback=null;
 export function readTradeSelection(){

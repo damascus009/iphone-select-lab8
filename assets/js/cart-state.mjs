@@ -31,7 +31,7 @@ export function cartLimitMessage(cart,id,quantity){
 export function receipt(cart,discount=0){
  const subtotal=cartTotal(cart);discount=Number.isSafeInteger(discount)&&discount>=0?Math.min(discount,subtotal):0;
  const items=Object.entries(cleanCart(cart)).map(([id,quantity])=>{const config=configurationForKey(id);return `${config.name} × ${quantity} (${configurationDescription(config)}) — ${formatPrice(config.price)} за шт.; сума: ${formatPrice(config.price*quantity)}`;});
- return items.length?`Навчальне замовлення\n${items.join('\n')}\nСума товарів: ${formatPrice(subtotal)}\nЗнижка: ${formatPrice(discount)}\nРазом: ${formatPrice(subtotal-discount)}\nУсі ціни умовні та призначені для навчання. Оплата та доставка не виконуються. Замовлення нікуди не надсилається.`:'';
+ return items.length?`Замовлення\n${items.join('\n')}\nСума товарів: ${formatPrice(subtotal)}\nЗнижка: ${formatPrice(discount)}\nРазом: ${formatPrice(subtotal-discount)}`:'';
 }
 export function cartTotal(cart){
  return Object.entries(cleanCart(cart)).reduce((sum,[id,quantity])=>sum+configurationForKey(id).price*quantity,0);

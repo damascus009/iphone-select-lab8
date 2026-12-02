@@ -7,7 +7,7 @@ assert.deepEqual(changeQuantity(first,'iphone-16-pro',0),{});
 assert.deepEqual(first,{'iphone-16-pro':2});
 assert.deepEqual(changeQuantity(first,'__proto__',1),first);
 assert.deepEqual(changeQuantity(first,'iphone-16-pro',1.2),first);
-assert.equal(receipt({}),'');assert.match(receipt(first),/iPhone 16 Pro × 2/);assert.match(receipt(first),/нікуди не надсилається/);
+assert.equal(receipt({}),'');assert.match(receipt(first),/iPhone 16 Pro × 2/);assert.match(receipt(first),/^Замовлення/);
 assert.equal(cartTotal({}),0);
 assert.equal(cartTotal({'iphone-16':2,'iphone-14':1}),98997);
 assert.equal(cartTotal({'iphone-16':-1,evil:3}),0);

@@ -1,8 +1,8 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=exchange1';
-import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=exchange1';
-import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=shop3';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=trade-layout2';
+import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=trade-layout2';
+import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=trade-layout2';
 import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=config2';
-import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=shop3';
+import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=trade-layout2';
 const key='iphone-select-cart-v1',list=document.querySelector('#cart-lines'),status=document.querySelector('#cart-status'),checkout=document.querySelector('#cart-checkout'),result=document.querySelector('#cart-receipt');
 let cart={},exchangeTarget='';
 const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
@@ -69,7 +69,7 @@ function renderExchange(){
  if(!entries.includes(exchangeTarget))exchangeTarget='';
  if(!exchangeTarget&&entries.length===1)exchangeTarget=entries[0];
  select.value=exchangeTarget;select.disabled=!entries.length;
- document.querySelector('#exchange-device').textContent=trade?`Ваш iPhone: ${tradeDescription(trade)}. Навчальна оцінка: ${formatPrice(trade.amount)}.`:'Спочатку оціни свій iPhone у секції Trade-in.';
+ document.querySelector('#exchange-device').textContent=trade?`Ваш iPhone: ${tradeDescription(trade)}. Оцінка: ${formatPrice(trade.amount)}.`:'Спочатку оціни свій iPhone у секції Trade-in.';
  document.querySelector('#exchange-clear').hidden=!trade;
  const quote=exchangeQuote(cart,exchangeTarget,trade);
  document.querySelector('#exchange-totals').hidden=!quote;
@@ -80,7 +80,7 @@ function renderExchange(){
   document.querySelector('#exchange-credit').textContent='−'+formatPrice(quote.credit);
   document.querySelector('#exchange-due').textContent=formatPrice(quote.due);
   confirm.textContent=`Обміняти з доплатою ${formatPrice(quote.due)}`;
-  note.textContent=quote.unused?`Оцінка перевищує ціну товару на ${formatPrice(quote.unused)}. Доплата — 0 грн; різниця не виплачується.`:'Обмін застосовується до однієї одиниці вибраного товару.';
+  note.textContent='';
  }else{
   confirm.textContent='Обміняти з доплатою';
   note.textContent=!trade?'Збережи оцінку кнопкою «Використати оцінку для обміну» у Trade-in.':!entries.length?'Додай бажаний iPhone із каталогу або конфігуратора у кошик.':'Вибери товар, щоб побачити доплату.';
@@ -96,7 +96,7 @@ document.querySelector('#exchange-confirm').addEventListener('click',()=>{
  // Move exactly one selected unit into the order, leaving all other cart items.
  if(!update(exchangeTarget,cart[exchangeTarget]-1))return;
  saveTradeSelection(null);
- status.textContent='Навчальний обмін оформлено. Один товар перенесено в замовлення; інші залишилися в кошику.';
+ status.textContent='Обмін оформлено. Підсумок — у замовленні.';
  startOrder(text);
 });
 function startOrder(text){
@@ -121,7 +121,7 @@ function showOffer(){
 document.querySelector('#daily-offer-open').addEventListener('click',showOffer);
 document.querySelector('#offer-apply').addEventListener('click',()=>{
  appliedDay=dailyOffer().day;write('iphone-select-offer-applied',appliedDay);offerDialog.close();render();
- status.textContent='Пропозицію дня застосовано. Усі суми навчальні.';
+ status.textContent='Пропозицію дня застосовано.';
 });
 document.querySelector('#offer-remove').addEventListener('click',()=>{appliedDay='';write('iphone-select-offer-applied','');render();});
 offerDialog.querySelectorAll('[data-close-offer]').forEach(button=>button.addEventListener('click',()=>offerDialog.close()));
@@ -140,16 +140,18 @@ function renderOrder(){
  const panel=document.querySelector('#demo-delivery');panel.hidden=!order;
  if(!order)return;
  const stage=deliveryStage(order.startedAt);lastOrderStage=stage;
- document.querySelector('#delivery-status').textContent=`Симуляція: ${DELIVERY_STAGES[stage]}`;
+ document.querySelector('#delivery-status').textContent=`Статус: ${DELIVERY_STAGES[stage]}`;
  const timeline=document.querySelector('#delivery-timeline');timeline.replaceChildren();
  DELIVERY_STAGES.forEach((name,index)=>{
   const item=document.createElement('li'),label=document.createElement('strong'),time=document.createElement('span');
   label.textContent=name;item.className=index<stage?'completed':index===stage?'current':'pending';
   if(index===stage)item.setAttribute('aria-current','step');
-  time.textContent=index<=stage?new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(order.startedAt+index*DELIVERY_STEP_MS):'Очікується в симуляції';
+  time.textContent=index<=stage?new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(order.startedAt+index*DELIVERY_STEP_MS):'Очікується';
   item.append(label,time);timeline.append(item);
  });
- document.querySelector('#delivery-receipt').textContent=order.text;
+ document.querySelector('#delivery-receipt').textContent=order.text.split('\n')
+  .filter(line=>!['Невикористана частина оцінки:','Пропозиція дня не поєднується','Це навчальна симуляція:','Усі ціни умовні'].some(prefix=>line.startsWith(prefix)))
+  .map(line=>line.replace('Навчальне замовлення','Замовлення').replace('Навчальний обмін','Обмін')).join('\n');
 }
 document.querySelector('#delivery-reset').addEventListener('click',()=>{order=null;write('iphone-select-demo-order','null');renderOrder();});
 renderOrder();

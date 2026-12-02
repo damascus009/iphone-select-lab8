@@ -1,4 +1,4 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=exchange1';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=trade-layout2';
 import { catalog } from './catalog-snapshot.mjs';
 import { estimateTradeIn } from './trade-in.mjs?v=20261129';
 
@@ -27,8 +27,8 @@ if (form) {
     storage.disabled = !product;
     if (product?.storage.includes(Number(previous))) storage.value = previous;
     form.querySelector('#trade-base').textContent = product
-      ? `Умовна база ${product.name}: ${money(product.tradeBase)}.`
-      : 'Оберіть модель, щоб побачити умовну базу.';
+      ? `Базова оцінка ${product.name}: ${money(product.tradeBase)}.`
+      : 'Оберіть модель, щоб побачити базову оцінку.';
   }
 
   function render() {
@@ -53,9 +53,9 @@ if (form) {
       const product = catalog.products.find(item => item.id === model.value);
       selection = {model:model.value,storage:size,condition:condition.value};
       use.disabled = false;
-      result.textContent = `Умовна навчальна оцінка: ${money(amount)}.`;
+      result.textContent = `Оцінка вашого iPhone: ${money(amount)}.`;
       result.dataset.state = 'success';
-      detail.textContent = `${money(product.tradeBase)} × ${catalog.tradeRules.storage[size]} × ${catalog.tradeRules.condition[condition.value]} = ${money(amount)}. Округлено до гривні.`;
+      detail.textContent = `${money(product.tradeBase)} × ${catalog.tradeRules.storage[size]} × ${catalog.tradeRules.condition[condition.value]} = ${money(amount)}.`;
     } catch (reason) {
       submit.disabled = true;
       result.textContent = 'Оцінку не розраховано. Перевірте обрані параметри.';
