@@ -75,3 +75,19 @@ header nav[aria-label="Основна навігація"]{gap:1rem}header nav[a
 
 /* Linked educational Trade-in: one old device for one selected cart unit. */
 .cart-exchange{margin:1.5rem 0;padding:1.5rem;border:1px solid var(--color-accent);border-radius:1.25rem;background:var(--color-card);display:grid;gap:1rem;min-width:0}.cart-exchange h3{font-size:1.5rem;font-weight:700}.cart-exchange p{margin:0;overflow-wrap:anywhere}.cart-exchange label{font-weight:700}.cart-exchange select{width:100%;min-width:0;max-width:100%;min-height:48px;border:1px solid var(--color-muted);border-radius:.75rem;padding:.6rem .75rem;background:var(--color-ink,#100e10);color:var(--color-text);font:inherit}.exchange-links{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.exchange-links a{color:var(--color-accent);text-decoration:underline;display:inline-flex;align-items:center;min-height:44px}.cart-exchange dl{margin:0}.cart-exchange dl div{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--color-border)}.cart-exchange dd{margin:0;font-weight:700;text-align:right;white-space:nowrap}.exchange-due{font-size:1.2rem}.exchange-due dd{color:var(--color-accent)}#exchange-confirm{justify-self:start;background:var(--color-brand);color:white;font-weight:700}#cart-exchange [hidden]{display:none}#exchange-note{color:var(--color-muted)}@media(max-width:480px){.cart-exchange{padding:1rem}.cart-exchange dl div{flex-wrap:wrap}.cart-exchange dd{text-align:left}#exchange-confirm{width:100%}}
+
+/* Shared interaction states for native buttons and button-shaped links. */
+:is(button,a.story-button,a[role="button"],a[class*="rounded-full"],a[class*="rounded-2xl"][class*="bg-"]){transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,filter 150ms ease,transform 150ms ease;}
+:is(button,a.story-button,a[role="button"],a[class*="rounded-full"],a[class*="rounded-2xl"][class*="bg-"]):not(:disabled):not([aria-disabled="true"]){cursor:pointer;}
+@media(hover:hover) and (pointer:fine){
+ :is(button,a.story-button,a[role="button"],a[class*="rounded-full"],a[class*="rounded-2xl"][class*="bg-"]):not(:disabled):not([aria-disabled="true"]):hover{filter:brightness(1.2);box-shadow:0 0 0 2px var(--color-accent,#e18ca5),0 5px 16px #0004;transform:translateY(-2px);}
+}
+:is(button,a.story-button,a[role="button"],a[class*="rounded-full"],a[class*="rounded-2xl"][class*="bg-"]):not(:disabled):not([aria-disabled="true"]):active{filter:brightness(.88);box-shadow:inset 0 2px 5px #0005;transform:translateY(1px);}
+:is(button,a.story-button,a[role="button"],a[class*="rounded-full"],a[class*="rounded-2xl"][class*="bg-"]):focus-visible{outline:3px solid var(--color-accent,#e18ca5);outline-offset:4px;}
+body button:disabled,:is(#cart,#trade-form,#config-form,#feedbackForm) button:disabled,body [role="button"][aria-disabled="true"]{opacity:.45;cursor:not-allowed;filter:grayscale(.4);box-shadow:none;transform:none;}
+@media(prefers-reduced-motion:reduce){
+ :is(button,a.story-button,a[role="button"],a[class*="rounded-full"],a[class*="rounded-2xl"][class*="bg-"]){transition:none;}
+ :is(button,a.story-button,a[role="button"],a[class*="rounded-full"],a[class*="rounded-2xl"][class*="bg-"]):is(:hover,:active){transform:none;}
+}
+
+:is(#cart,#trade-form,#config-form,#feedbackForm) button:focus-visible{outline:3px solid var(--color-accent,#e18ca5);outline-offset:4px;}
