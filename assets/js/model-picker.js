@@ -1,5 +1,5 @@
 import { catalog } from './catalog-snapshot.mjs?v=config2';
-import { formatPrice } from './cart-state.mjs?v=config2';
+import { formatPrice } from './cart-state.mjs?v=shop3';
 
 const triggers = [...document.querySelectorAll('[data-model-picker]')];
 if (triggers.length) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {PRICES,formatPrice,cartTotal,cleanCart,changeQuantity,receipt} from '../assets/js/cart-state.mjs';
-assert.deepEqual(cleanCart({evil:1,'iphone-16-pro':-1,'iphone-16-pro-max':100}),{'iphone-16-pro-max':9});
+assert.deepEqual(cleanCart({evil:1,'iphone-16-pro':-1,'iphone-16-pro-max':100}),{'iphone-16-pro-max':3});
 for(const value of [null,[],42,'<script>'])assert.deepEqual(cleanCart(value),{});
 const first=changeQuantity({},'iphone-16-pro',2);
 assert.deepEqual(changeQuantity(first,'iphone-16-pro',0),{});
@@ -11,6 +11,6 @@ assert.equal(receipt({}),'');assert.match(receipt(first),/iPhone 16 Pro × 2/);a
 assert.equal(cartTotal({}),0);
 assert.equal(cartTotal({'iphone-16':2,'iphone-14':1}),98997);
 assert.equal(cartTotal({'iphone-16':-1,evil:3}),0);
-assert.equal(cartTotal({'iphone-16':100}),PRICES['iphone-16']*9);
+assert.equal(cartTotal({'iphone-16':100}),PRICES['iphone-16']*3);
 assert.ok(receipt(first).includes(formatPrice(99998)));
 console.log('Cart tests passed: invalid storage, quantities, removal, immutable updates, educational receipt.');

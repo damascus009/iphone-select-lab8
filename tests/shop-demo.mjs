@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {PRODUCTS,cleanCart,changeQuantity,cartCount,cartLimitMessage,cartTotal} from '../assets/js/cart-state.mjs';
+import {dailyOffer,offerTotals,deliveryStage,DELIVERY_STEP_MS} from '../assets/js/shop-demo.mjs';
+import {calculateConfiguration} from '../assets/js/pricing.mjs';
+const ids=Object.keys(PRODUCTS);
+const many=Object.fromEntries(ids.map(id=>[id,3]));
+const limited=cleanCart(many);
+assert.equal(cartCount(limited),10);assert.ok(Object.keys(limited).length<=5);
+assert.ok(Object.values(limited).every(n=>n<=3));
+const five=Object.fromEntries(ids.slice(0,5).map(id=>[id,1]));
+assert.deepEqual(changeQuantity(five,ids[5],1),five);
+assert.match(cartLimitMessage(five,ids[5],1),/5 різних/);
+assert.deepEqual(changeQuantity({[ids[0]]:3},ids[0],4),{[ids[0]]:3});
+assert.equal(cartCount(changeQuantity(limited,ids[4],1)),10);
+assert.equal(Object.keys(changeQuantity(changeQuantity(five,ids[0],0),ids[5],1)).length,5);
+const days=[0,1,2,3].map(n=>new Date(Date.UTC(2026,11,2+n,12)));
+assert.equal(new Set(days.slice(0,3).map(date=>dailyOffer(date).id)).size,3);
+assert.equal(dailyOffer(days[0]).id,dailyOffer(days[3]).id);
+assert.equal(dailyOffer(new Date('2026-12-02T21:59:59Z')).day,'2026-12-02');
+assert.equal(dailyOffer(new Date('2026-12-02T22:00:00Z')).day,'2026-12-03');
+const dayFor=id=>days.find(date=>dailyOffer(date).id===id);
+for(const id of ['gift','percent','accessory']){
+ const date=dayFor(id),day=dailyOffer(date).day;
+ assert.equal(offerTotals({},day,date).total,0);
+ assert.equal(offerTotals({'iphone-16-pro':1},'expired',date).discount,0);
+}
+let date=dayFor('gift');assert.equal(offerTotals({'iphone-16-pro':1},dailyOffer(date).day,date).discount,1000);
+date=dayFor('percent');assert.equal(offerTotals({'iphone-16-pro':1},dailyOffer(date).day,date).discount,2500);
+assert.equal(offerTotals({'iphone-16-pro-max':3},dailyOffer(date).day,date).discount,3000);
+date=dayFor('accessory');const variant=calculateConfiguration('iphone-16-pro',{accessory:'case'});
+assert.equal(offerTotals({[variant.key]:1},dailyOffer(date).day,date).discount,500);
+assert.equal(offerTotals({'iphone-16-pro':1},dailyOffer(date).day,date).discount,0);
+assert.equal(offerTotals({[variant.key]:1},dailyOffer(date).day,date).total,cartTotal({[variant.key]:1})-500);
+assert.equal(deliveryStage(1000,1000),0);assert.equal(deliveryStage(1000,1000+DELIVERY_STEP_MS),1);
+assert.equal(deliveryStage(1000,1000+DELIVERY_STEP_MS*5),5);assert.equal(deliveryStage(1000,9999999),5);
+assert.equal(deliveryStage(1000,0),0);
+console.log('PASS shop demo: cart caps, daily Kyiv rotation, discount amounts/expiry/caps and timed delivery stages.');

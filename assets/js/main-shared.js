@@ -4,7 +4,7 @@ menu?.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=fals
 const subscription=document.querySelector('#subscribe-form');
 subscription?.addEventListener('submit',event=>{event.preventDefault();document.querySelector('#subscribe-message').textContent='Дякуємо! Це демонстраційна форма.';subscription.reset()});
 
-import './model-picker.js?v=config2';
+import './model-picker.js?v=shop3';
 
 // Resolve anchors after styles/fonts have formed the page's actual layout.
 function alignHashTarget() {
