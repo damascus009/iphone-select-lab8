@@ -1,10 +1,10 @@
-import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=perf-format1';
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format1';
-import {dailyOffer} from './shop-demo.mjs?v=perf-format1';
-import { addToCart } from './cart.js?v=perf-format1';
-import { catalog } from './catalog-snapshot.mjs?v=perf-format1';
-import { loadCatalog } from './catalog-data.mjs?v=perf-format1';
-import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=perf-format1';
+import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=perf-format2';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format2';
+import {dailyOffer} from './shop-demo.mjs?v=perf-format2';
+import { addToCart } from './cart.js?v=perf-format2';
+import { catalog } from './catalog-snapshot.mjs?v=perf-format2';
+import { loadCatalog } from './catalog-data.mjs?v=perf-format2';
+import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=perf-format2';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
 const cardById=new Map([...document.querySelectorAll('[data-product-id]')].map(card=>[card.dataset.productId,card]));
@@ -66,10 +66,10 @@ window.addEventListener('trade-selection-change',filterCards);
 window.addEventListener('exchange-catalog-reset',()=>$('#model-reset').click());
 let toastTimer;
 function showCartToast(message){
- clearTimeout(toastTimer);$('#catalog-added-text').textContent=message;$('#catalog-added').hidden=false;
- toastTimer=setTimeout(()=>$('#catalog-added').hidden=true,6500);
+ clearTimeout(toastTimer);$('#catalog-added-text').textContent=message;$('#catalog-added').hidden=false;document.body.classList.add('cart-toast-visible');
+ toastTimer=setTimeout(()=>{$('#catalog-added').hidden=true;document.body.classList.remove('cart-toast-visible');},6500);
 }
-$('#catalog-added-close').addEventListener('click',()=>{$('#catalog-added').hidden=true;clearTimeout(toastTimer);});
+$('#catalog-added-close').addEventListener('click',()=>{$('#catalog-added').hidden=true;document.body.classList.remove('cart-toast-visible');clearTimeout(toastTimer);});
 window.addEventListener('cart-add-failed',event=>showCartToast(event.detail));
 window.addEventListener('cart-product-added',event=>{
  const config=event.detail,trade=readTradeSelection();

@@ -1,9 +1,7 @@
-import { catalog } from './catalog-snapshot.mjs?v=perf-format1';
+import { catalog } from './catalog-snapshot.mjs?v=perf-format2';
 
-const priceFormatter = new Intl.NumberFormat('uk-UA', {
-  style:'currency', currency:'UAH', maximumFractionDigits:0
-});
-export const formatPrice = value => priceFormatter.format(value);
+// Prices are whole hryvnias; group digits without repeated locale initialization.
+export const formatPrice = value => `${Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')}\u00a0грн`;
 export const storageLabel = value => value >= 1024 ? `${value/1024} ТБ` : `${value} ГБ`;
 export const accessories = catalog.configurationPricing.accessories;
 

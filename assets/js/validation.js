@@ -1,4 +1,4 @@
-import { validators } from './validation-rules.mjs?v=perf-format1';
+import { validators } from './validation-rules.mjs?v=perf-format2';
 const form = document.querySelector('#feedbackForm');
 if (form) {
   const fields = Object.keys(validators).map(id => form.querySelector('#' + id));

@@ -1,4 +1,4 @@
-import { catalog } from './catalog-snapshot.mjs?v=perf-format1';
+import { catalog } from './catalog-snapshot.mjs?v=perf-format2';
 // Educational formula, independent of the DOM. Monetary values are not offers.
 export function estimateTradeIn(model, storage, condition) {
   // Reject objects/arrays before property-key coercion can hide invalid input.

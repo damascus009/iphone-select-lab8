@@ -1,5 +1,5 @@
-import {configurationForKey} from './pricing.mjs?v=perf-format1';
-import {cartTotal,cleanCart} from './cart-state.mjs?v=perf-format1';
+import {configurationForKey} from './pricing.mjs?v=perf-format2';
+import {cartTotal,cleanCart} from './cart-state.mjs?v=perf-format2';
 
 export const OFFERS=Object.freeze([
  {id:'gift',title:'Подарунковий сертифікат',description:'Мінус 1 000 грн від суми кошика.',label:'Сертифікат 1 000 грн'},

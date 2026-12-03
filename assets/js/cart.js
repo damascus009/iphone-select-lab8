@@ -1,10 +1,12 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format1';
-import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=perf-format1';
-import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=perf-format1';
-import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=perf-format1';
-import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=perf-format1';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format2';
+import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=perf-format2';
+import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=perf-format2';
+import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=perf-format2';
+import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=perf-format2';
 const key='iphone-select-cart-v1',list=document.querySelector('#cart-lines'),status=document.querySelector('#cart-status'),checkout=document.querySelector('#cart-checkout'),result=document.querySelector('#cart-receipt');
 let cart={},exchangeTarget='',cartSectionVisible=false;
+function syncCartBar(){const bar=document.querySelector('#shop-cart-bar');document.body.classList.toggle('has-cart-bar',!!bar&&!bar.hidden);document.body.classList.toggle('cart-target',['#cart','#cart-exchange'].includes(location.hash));}
+window.addEventListener('hashchange',syncCartBar);
 const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
 const write=(key,value)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}};
 let appliedDay=read('iphone-select-offer-applied')||'',seenDay=read('iphone-select-offer-seen')||'';
@@ -44,7 +46,7 @@ function render(){
  if(!total){const empty=document.createElement('li');empty.textContent='Кошик порожній. Оберіть модель у каталозі.';list.append(empty);}
  renderExchange();
  const bar=document.querySelector('#shop-cart-bar');
- if(bar){bar.hidden=!total||cartSectionVisible;document.querySelector('#shop-cart-summary').textContent=`У кошику: ${total} шт. · ${formatPrice(totals.total)}`;}
+ if(bar){bar.hidden=!total||cartSectionVisible;syncCartBar();document.querySelector('#shop-cart-summary').textContent=`У кошику: ${total} шт. · ${formatPrice(totals.total)}`;}
 }
 function update(id,quantity){
  const reason=cartLimitMessage(cart,id,quantity);
@@ -162,4 +164,4 @@ document.querySelector('#delivery-reset').addEventListener('click',()=>{order=nu
 renderOrder();
 setInterval(()=>{if(order&&deliveryStage(order.startedAt)!==lastOrderStage)renderOrder();},1000);
 
-if('IntersectionObserver' in window){new IntersectionObserver(entries=>{cartSectionVisible=entries[0].isIntersecting;const bar=document.querySelector('#shop-cart-bar');if(bar)bar.hidden=!cartCount(cart)||cartSectionVisible;},{threshold:0}).observe(document.querySelector('#cart'));}
+if('IntersectionObserver' in window){new IntersectionObserver(entries=>{cartSectionVisible=entries[0].isIntersecting;const bar=document.querySelector('#shop-cart-bar');if(bar){bar.hidden=!cartCount(cart)||cartSectionVisible;syncCartBar();}},{threshold:0}).observe(document.querySelector('#cart'));}

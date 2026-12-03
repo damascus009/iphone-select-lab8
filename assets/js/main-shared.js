@@ -5,7 +5,17 @@ document.querySelector('.mobile-cart-link')?.addEventListener('click',()=>{if(me
 const subscription=document.querySelector('#subscribe-form');
 subscription?.addEventListener('submit',event=>{event.preventDefault();document.querySelector('#subscribe-message').textContent='Дякуємо! Це демонстраційна форма.';subscription.reset()});
 
-import './model-picker.js?v=perf-format1';
+// The model picker is optional until its trigger is used.
+const pickerTriggers=[...document.querySelectorAll('[data-model-picker]')];
+let pickerLoading=false;
+async function loadPicker(event){
+ if(pickerLoading)return;pickerLoading=true;const trigger=event.currentTarget;
+ try{await import('./model-picker.js?v=perf-format2');pickerTriggers.forEach(button=>button.removeEventListener('click',loadPicker));trigger.click();}
+ catch{pickerLoading=false;}
+}
+pickerTriggers.forEach(button=>button.addEventListener('click',loadPicker));
+function syncHashClass(){document.documentElement.classList.toggle('has-target',!!location.hash);}
+syncHashClass();window.addEventListener('hashchange',syncHashClass);
 
 // Resolve anchors after styles/fonts have formed the page's actual layout.
 function alignHashTarget() {
