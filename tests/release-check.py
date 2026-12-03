@@ -12,6 +12,7 @@ pages={name:Page(root/name) for name in ('index.html',)}
 for name,page in pages.items():
     ids=[a['id'] for _,a in page.tags if 'id' in a]
     assert len(ids)==len(set(ids)),f'{name}: duplicate id'
+    assert {'feedbackForm','feedbackDialog','feedbackDialogTitle','feedbackDialogText','feedbackClose'}.issubset(ids),f'{name}: feedback form/dialog integration missing'
     assert sum(t=='h1' for t,_ in page.tags)==1,f'{name}: h1 count'
     assert any(t=='link' and a.get('rel')=='canonical' and a.get('href','').startswith('https://iphone-select-lab9.vercel.app/') for t,a in page.tags),f'{name}: canonical'
     assert any(t=='meta' and a.get('name')=='description' and a.get('content') for t,a in page.tags),f'{name}: description'
