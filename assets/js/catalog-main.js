@@ -1,10 +1,10 @@
-import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=shop-fix3';
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=shop-fix3';
-import {dailyOffer} from './shop-demo.mjs?v=shop-fix3';
-import { addToCart } from './cart.js?v=perf-current1';
-import { catalog } from './catalog-snapshot.mjs?v=shop-fix3';
-import { loadCatalog } from './catalog-data.mjs?v=shop-fix3';
-import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=shop-fix3';
+import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=perf-format1';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format1';
+import {dailyOffer} from './shop-demo.mjs?v=perf-format1';
+import { addToCart } from './cart.js?v=perf-format1';
+import { catalog } from './catalog-snapshot.mjs?v=perf-format1';
+import { loadCatalog } from './catalog-data.mjs?v=perf-format1';
+import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=perf-format1';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
 const cardById=new Map([...document.querySelectorAll('[data-product-id]')].map(card=>[card.dataset.productId,card]));

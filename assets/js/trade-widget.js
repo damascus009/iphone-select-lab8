@@ -1,6 +1,6 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=shop-fix3';
-import { catalog } from './catalog-snapshot.mjs?v=shop-fix3';
-import { estimateTradeIn } from './trade-in.mjs?v=shop-fix3';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format1';
+import { catalog } from './catalog-snapshot.mjs?v=perf-format1';
+import { estimateTradeIn } from './trade-in.mjs?v=perf-format1';
 
 const form = document.querySelector('#trade-form');
 if (form) {
@@ -13,9 +13,10 @@ if (form) {
   const submit = form.querySelector('[type="submit"]');
   const use = form.querySelector('#trade-use');
   let selection = null;
-  const money = value => new Intl.NumberFormat('uk-UA', {
+  const moneyFormatter = new Intl.NumberFormat('uk-UA', {
     style: 'currency', currency: 'UAH', maximumFractionDigits: 0
-  }).format(value);
+  });
+  const money = value => moneyFormatter.format(value);
 
   function updateMemory() {
     const product = catalog.products.find(item => item.id === model.value);

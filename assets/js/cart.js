@@ -1,8 +1,8 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=shop-fix3';
-import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=shop-fix3';
-import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=shop-fix3';
-import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=shop-fix3';
-import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=shop-fix3';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format1';
+import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=perf-format1';
+import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=perf-format1';
+import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=perf-format1';
+import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=perf-format1';
 const key='iphone-select-cart-v1',list=document.querySelector('#cart-lines'),status=document.querySelector('#cart-status'),checkout=document.querySelector('#cart-checkout'),result=document.querySelector('#cart-receipt');
 let cart={},exchangeTarget='',cartSectionVisible=false;
 const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
