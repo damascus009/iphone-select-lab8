@@ -32,7 +32,8 @@ function render(){
    button.addEventListener('click',()=>update(id,next));row.append(button);
   }list.append(row);
  }
- document.querySelectorAll('#cart-count,[data-cart-count]').forEach(el=>el.textContent=String(total));checkout.disabled=!total;
+ document.querySelectorAll('#cart-count,[data-cart-count]').forEach(el=>el.textContent=String(total));
+ document.querySelector('.mobile-cart-link')?.setAttribute('aria-label',`Кошик, товарів: ${total}`);checkout.disabled=!total;
  const totals=offerTotals(cart,appliedDay);
  document.querySelector('#cart-subtotal').textContent=`Сума товарів: ${formatPrice(totals.subtotal)}`;
  document.querySelector('#cart-discount').textContent=`Знижка: −${formatPrice(totals.discount)}`;

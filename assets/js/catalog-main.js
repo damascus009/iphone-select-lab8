@@ -1,12 +1,13 @@
 import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=shop-fix3';
 import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=shop-fix3';
 import {dailyOffer} from './shop-demo.mjs?v=shop-fix3';
-import { addToCart } from './cart.js?v=shop-fix3';
+import { addToCart } from './cart.js?v=perf-current1';
 import { catalog } from './catalog-snapshot.mjs?v=shop-fix3';
 import { loadCatalog } from './catalog-data.mjs?v=shop-fix3';
 import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=shop-fix3';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
+const cardById=new Map([...document.querySelectorAll('[data-product-id]')].map(card=>[card.dataset.productId,card]));
 const searchFields=[search,$('#model-search'),$('#mobile-model-search')].filter(Boolean);
 const storageLabel=n=>n>=1024?`${n/1024} ТБ`:`${n} ГБ`;
 const priceBounds=catalogPriceBounds(products);
@@ -28,7 +29,7 @@ function filterCards(){
  const matches=selectCatalogProducts(products,{query,generation:$('#filter-generation').value,series:$('#filter-series').value,min:priceFields[0].value,max:priceFields[1].value,sort:$('#catalog-sort').value});
  const visible=new Set(matches.map(p=>p.id));
  for(const p of products){
-  const card=document.querySelector(`[data-product-id="${p.id}"]`);card.hidden=!visible.has(p.id);
+  const card=cardById.get(p.id);card.hidden=!visible.has(p.id);
   // Comparison stays complete: catalog filters must not hide comparison rows.
   let topup=card.querySelector('.catalog-topup');
   if(!topup){topup=document.createElement('p');topup.className='catalog-topup';card.querySelector('.model-price').after(topup);}
@@ -36,7 +37,9 @@ function filterCards(){
   topup.textContent=trade?`З вашим iPhone: доплата від ${formatPrice(Math.max(0,p.price-trade.amount))}`:'';
   card.querySelector('[data-add-cart]').firstChild.textContent=trade?'Обміняти':'У кошик';
  }
- for(const p of matches)$('#model-grid').append(document.querySelector(`[data-product-id="${p.id}"]`));
+ const ordered=matches.map(p=>cardById.get(p.id));
+ const current=[...$('#model-grid').children].filter(card=>!card.hidden);
+ if(ordered.some((card,i)=>card!==current[i]))$('#model-grid').append(...ordered);
  $('#search-empty').classList.toggle('hidden',matches.length!==0);
  $('#catalog-result-count').textContent=`Знайдено: ${matches.length} з ${products.length} моделей`;
  $('#catalog-status').textContent=matches.length?'Ціни вказані для базової комплектації. Колір, пам’ять та аксесуар можна змінити в конфігураторі.':'Змініть ціну або скиньте фільтри, щоб побачити інші моделі.';
@@ -113,5 +116,4 @@ updateConfigModel();filterCards();
 // One JSON source with a generated offline copy; never silently mix catalog versions.
 loadCatalog().then(fresh=>{
  if(JSON.stringify(fresh)!==JSON.stringify(products))throw new Error('Catalog version changed');
- filterCards();
 }).catch(()=>{$('#catalog-status').textContent='Завантажено збережену версію каталогу. Оновлення з мережі недоступне.';});

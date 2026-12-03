@@ -134,3 +134,6 @@ header [data-model-picker],header a[href="#models"]{white-space:nowrap}
 /* Keep notifications attached to the viewport, outside section containment. */
 #catalog-added{bottom:max(12px,env(safe-area-inset-bottom));margin:0}
 body:has(#catalog-added:not([hidden])) .shop-cart-bar{visibility:hidden;pointer-events:none}
+
+/* Lay out long catalogue cards only as they approach the viewport. */
+@supports(content-visibility:auto){.model-card{content-visibility:auto;contain-intrinsic-size:auto 560px}.model-card:focus-within{content-visibility:visible}}
