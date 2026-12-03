@@ -7,7 +7,7 @@ import { loadCatalog } from './catalog-data.mjs?v=perf-format3';
 import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=perf-format3';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
-document.querySelectorAll('[data-add-cart]').forEach(button=>button.addEventListener('click',()=>addToCart(button.closest('[data-product-id]').dataset.productId)));
+document.querySelector('#model-grid').addEventListener('click',event=>{const button=event.target.closest('[data-add-cart]');if(button)addToCart(button.closest('[data-product-id]').dataset.productId);});
 const cardById=new Map([...document.querySelectorAll('[data-product-id]')].map(card=>[card.dataset.productId,card]));
 const searchFields=[search,$('#model-search'),$('#mobile-model-search')].filter(Boolean);
 const storageLabel=n=>n>=1024?`${n/1024} ТБ`:`${n} ГБ`;
