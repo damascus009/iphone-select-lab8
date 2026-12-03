@@ -1,12 +1,13 @@
 import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=perf-format3';
 import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format3';
 import {dailyOffer} from './shop-demo.mjs?v=perf-format3';
-import { addToCart } from './cart-loader.js?v=perf-format3';
+import { addToCart } from './cart-loader.js?v=perf-format4';
 import { catalog } from './catalog-snapshot.mjs?v=perf-format3';
 import { loadCatalog } from './catalog-data.mjs?v=perf-format3';
 import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=perf-format3';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
+document.querySelectorAll('[data-add-cart]').forEach(button=>button.addEventListener('click',()=>addToCart(button.closest('[data-product-id]').dataset.productId)));
 const cardById=new Map([...document.querySelectorAll('[data-product-id]')].map(card=>[card.dataset.productId,card]));
 const searchFields=[search,$('#model-search'),$('#mobile-model-search')].filter(Boolean);
 const storageLabel=n=>n>=1024?`${n/1024} ТБ`:`${n} ГБ`;

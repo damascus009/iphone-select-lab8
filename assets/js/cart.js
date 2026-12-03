@@ -60,7 +60,7 @@ export function addToCart(id,selection){
  if(update(config.key,(cart[config.key]||0)+1)){status.textContent='Додано: '+config.name+', '+configurationDescription(config);window.dispatchEvent(new CustomEvent('cart-product-added',{detail:config}));return config;}
  return null;
 }
-document.querySelectorAll('[data-add-cart]').forEach(button=>button.addEventListener('click',()=>addToCart(button.closest('[data-product-id]').dataset.productId)));
+
 checkout?.addEventListener('click',()=>{
  if(!cartCount(cart))return;
  const totals=offerTotals(cart,appliedDay);
