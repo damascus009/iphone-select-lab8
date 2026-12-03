@@ -19,7 +19,7 @@ assert.equal(cleanTradeSelection({...selection,amount:999999999}).amount,14025);
 const noExtra=exchangeQuote({'iphone-14':1},'iphone-14',{model:'iphone-16-pro-max',storage:1024,condition:'good'});
 assert.equal(noExtra.due,2899);assert.equal(noExtra.unused,0);
 // Even if catalog rules change, excess credit must never become a cash payout.
-import {catalog} from '../assets/js/catalog-snapshot.mjs';
+import {catalog} from '../assets/js/catalog-snapshot.mjs?v=shop-fix3';
 const old=catalog.products.find(p=>p.id==='iphone-16-pro-max'),base=old.tradeBase;
 try{old.tradeBase=100000;const capped=exchangeQuote({'iphone-14':1},'iphone-14',selection);assert.equal(capped.due,0);assert.equal(capped.credit,24999);assert.ok(capped.unused>0);}finally{old.tradeBase=base;}
 const receipt=exchangeReceipt(quote);

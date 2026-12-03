@@ -5,7 +5,7 @@ document.querySelector('.mobile-cart-link')?.addEventListener('click',()=>{if(me
 const subscription=document.querySelector('#subscribe-form');
 subscription?.addEventListener('submit',event=>{event.preventDefault();document.querySelector('#subscribe-message').textContent='Дякуємо! Це демонстраційна форма.';subscription.reset()});
 
-import './model-picker.js?v=shop-ux1';
+import './model-picker.js?v=shop-fix3';
 
 // Resolve anchors after styles/fonts have formed the page's actual layout.
 function alignHashTarget() {

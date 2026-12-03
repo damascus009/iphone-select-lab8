@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { validateCatalog, loadCatalog } from '../assets/js/catalog-data.mjs';
 const data = JSON.parse(await readFile(new URL('../data.json', import.meta.url)));
-assert.equal(validateCatalog(data).length, 10);
+assert.equal(validateCatalog(data).length, 15);
 for(const price of [null,0,-1,NaN,Infinity,1.5,'36999']){
  const bad=structuredClone(data);bad.products[0].price=price;assert.throws(()=>validateCatalog(bad));
 }

@@ -1,6 +1,6 @@
-import {catalog} from './catalog-snapshot.mjs?v=config2';
-import {estimateTradeIn} from './trade-in.mjs?v=20261129';
-import {configurationForKey,configurationDescription,formatPrice,storageLabel} from './pricing.mjs?v=config2';
+import {catalog} from './catalog-snapshot.mjs?v=shop-fix3';
+import {estimateTradeIn} from './trade-in.mjs?v=shop-fix3';
+import {configurationForKey,configurationDescription,formatPrice,storageLabel} from './pricing.mjs?v=shop-fix3';
 
 export const conditionLabels=Object.freeze({good:'Добрий',used:'Задовільний',repair:'Потребує ремонту'});
 // Recalculate every stored estimate; never trust a price from browser storage.

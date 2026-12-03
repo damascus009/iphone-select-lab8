@@ -21,3 +21,7 @@ assert.ok(receipt(cart).includes('512 ГБ, White Titanium, Захисний ч�
 assert.equal(Object.keys(changeQuantity(cart,selected.key,0)).length,1);
 assert.equal(cartTotal({'iphone-16':2,[selected.key]:1}),135496);
 console.log('PASS configuration pricing: memory, color, accessory, incompatible values, legacy cart and separate variants.');
+
+const newest=calculateConfiguration("iphone-18-pro",{storage:2048,color:"Burgundy",accessory:"case"});
+assert.equal(newest.price,98498);
+assert.equal(configurationForKey(newest.key).price,newest.price);

@@ -1,6 +1,6 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=trade-layout2';
-import { catalog } from './catalog-snapshot.mjs';
-import { estimateTradeIn } from './trade-in.mjs?v=20261129';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=shop-fix3';
+import { catalog } from './catalog-snapshot.mjs?v=shop-fix3';
+import { estimateTradeIn } from './trade-in.mjs?v=shop-fix3';
 
 const form = document.querySelector('#trade-form');
 if (form) {
@@ -22,7 +22,7 @@ if (form) {
     const previous = storage.value;
     storage.replaceChildren(new Option(product ? 'Оберіть пам’ять' : 'Спочатку оберіть модель', ''));
     for (const size of product?.storage ?? []) {
-      storage.add(new Option(size === 1024 ? '1 ТБ' : `${size} ГБ`, String(size)));
+      storage.add(new Option(size >= 1024 ? `${size/1024} ТБ` : `${size} ГБ`, String(size)));
     }
     storage.disabled = !product;
     if (product?.storage.includes(Number(previous))) storage.value = previous;

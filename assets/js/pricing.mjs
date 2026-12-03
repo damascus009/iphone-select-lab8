@@ -1,9 +1,9 @@
-import { catalog } from './catalog-snapshot.mjs?v=config2';
+import { catalog } from './catalog-snapshot.mjs?v=shop-fix3';
 
 export const formatPrice = value => new Intl.NumberFormat('uk-UA', {
   style:'currency', currency:'UAH', maximumFractionDigits:0
 }).format(value);
-export const storageLabel = value => value === 1024 ? '1 ТБ' : `${value} ГБ`;
+export const storageLabel = value => value >= 1024 ? `${value/1024} ТБ` : `${value} ГБ`;
 export const accessories = catalog.configurationPricing.accessories;
 
 export function calculateConfiguration(id, selection = {}) {

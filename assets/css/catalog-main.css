@@ -108,3 +108,22 @@ body button:disabled,:is(#cart,#trade-form,#config-form,#feedbackForm) button:di
 @media(max-width:540px){.catalog-results .model-grid{grid-template-columns:minmax(0,1fr)}.catalog-results-toolbar{flex-direction:column;gap:.5rem}.catalog-results-toolbar label{width:100%;justify-content:space-between}.catalog-trade-banner{padding:1rem}.shop-cart-bar .story-button{font-size:.8rem}.catalog-workspace{gap:1rem}}
 #hero>div{min-height:420px;padding-top:3rem;padding-bottom:3rem}@media(min-width:1024px){#hero>div{min-height:480px;padding-top:4rem;padding-bottom:4rem}}#catalog-filter-panel input[type=search]{padding:.65rem;border:1px solid var(--color-border);border-radius:.6rem;background:var(--color-panel);color:var(--color-text);min-height:44px;font:inherit}
 @media(min-width:768px){.catalog-filter-panel{max-height:calc(100svh - 7rem);overflow-y:auto;overscroll-behavior:contain}}body:has(.shop-cart-bar:not([hidden])){padding-bottom:6rem}
+
+/* One rail shared by two native, keyboard-accessible price handles. */
+.price-filter{border:0;padding:0;margin:0;min-width:0}.price-filter legend{padding:0;margin-bottom:.5rem}
+.price-inputs input{appearance:textfield;-moz-appearance:textfield;font:700 .9rem var(--font-body, sans-serif)}
+.price-inputs input::-webkit-inner-spin-button,.price-inputs input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.price-range{position:relative;display:block;isolation:isolate;height:44px;margin:.5rem 0 0;--range-low:0%;--range-high:100%}
+.price-range::before{content:'';position:absolute;left:12px;right:12px;top:20px;height:4px;border-radius:99px;background:linear-gradient(to right,var(--color-border) var(--range-low),var(--color-accent) var(--range-low),var(--color-accent) var(--range-high),var(--color-border) var(--range-high));pointer-events:none}
+.price-range input{position:absolute;inset:0;display:block;width:100%;height:44px;min-height:0;margin:0;padding:0;border:0;box-shadow:none;border-radius:0;appearance:none;-webkit-appearance:none;background:transparent;pointer-events:none;outline:none}
+.price-range input::-webkit-slider-runnable-track{height:4px;border:0;background:transparent;border-radius:0}
+.price-range input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border:2px solid #fff;border-radius:50%;background:var(--color-brand);pointer-events:auto;cursor:grab;box-shadow:none}
+.price-range input::-moz-range-track{height:4px;border:0;background:transparent}
+.price-range input::-moz-range-progress{background:transparent}
+.price-range input::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px;border:2px solid #fff;border-radius:50%;background:var(--color-brand);pointer-events:auto;cursor:grab;box-shadow:none}
+.price-range input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--color-accent);outline-offset:3px}
+.price-range input:focus-visible::-moz-range-thumb{outline:3px solid var(--color-accent);outline-offset:3px}
+.catalog-toast{position:fixed;z-index:90;bottom:6.5rem;left:50%;transform:translateX(-50%);width:calc(100% - 2rem);max-width:620px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:1rem;padding:1rem 1.25rem;background:var(--color-panel);border:1px solid var(--color-accent);border-radius:1rem;box-shadow:0 12px 45px #0008;color:var(--color-text)}
+.catalog-toast p{margin:0;overflow-wrap:anywhere}.catalog-toast a{color:var(--color-accent);font-weight:700;white-space:nowrap;text-decoration:underline}.catalog-toast button{min-width:44px;min-height:44px;font-size:1.5rem;border:1px solid var(--color-border);border-radius:50%}
+.concept-container{max-width:1280px;margin:auto;padding:0 2rem 2rem;min-width:0}.concept-details{border:1px solid var(--color-border);border-radius:1.25rem;background:var(--color-card);padding:1.25rem}.concept-details>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}.concept-details .featured-phone{margin-top:1rem}.concept-details>p{margin-top:1rem;line-height:1.7}.concept-details .concept-editorial{margin-top:2rem}
+@media(max-width:639px){.catalog-toast{grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:.75rem;bottom:6rem}.catalog-toast a{grid-column:1}.catalog-toast button{grid-column:2;grid-row:1/3}.concept-container{padding:0 1rem 1.5rem}}

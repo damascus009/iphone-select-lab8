@@ -1,10 +1,9 @@
-import { catalog } from './catalog-snapshot.mjs?v=config2';
-import { formatPrice } from './cart-state.mjs?v=shop3';
+import { catalog } from './catalog-snapshot.mjs?v=shop-fix3';
+import { formatPrice } from './cart-state.mjs?v=shop-fix3';
 
 const triggers = [...document.querySelectorAll('[data-model-picker]')];
 if (triggers.length) {
   const models = [
-    { name: 'iPhone 18 Pro', id: 'iphone18-featured', note: 'Авторський концепт проєкту' },
     ...catalog.products.map(product => ({
       name: product.name, id: product.id,
       note: `Від ${formatPrice(product.price)}`

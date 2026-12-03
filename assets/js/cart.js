@@ -1,8 +1,8 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=trade-layout2';
-import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=trade-layout2';
-import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=trade-layout2';
-import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=config2';
-import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=trade-layout2';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=shop-fix3';
+import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=shop-fix3';
+import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=shop-fix3';
+import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=shop-fix3';
+import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=shop-fix3';
 const key='iphone-select-cart-v1',list=document.querySelector('#cart-lines'),status=document.querySelector('#cart-status'),checkout=document.querySelector('#cart-checkout'),result=document.querySelector('#cart-receipt');
 let cart={},exchangeTarget='',cartSectionVisible=false;
 const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
@@ -47,7 +47,7 @@ function render(){
 }
 function update(id,quantity){
  const reason=cartLimitMessage(cart,id,quantity);
- if(reason){status.textContent=reason;return false;}
+ if(reason){status.textContent=reason;window.dispatchEvent(new CustomEvent('cart-add-failed',{detail:reason}));return false;}
  cart=changeQuantity(cart,id,quantity);if(result)result.hidden=true;render();
  try{localStorage.setItem(key,JSON.stringify(cart));status.textContent='Кошик збережено в цьому браузері.';}catch{status.textContent='Кошик доступний до закриття сторінки: сховище браузера недоступне.';}
  return true;

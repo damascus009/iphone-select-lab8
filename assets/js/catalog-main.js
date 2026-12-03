@@ -1,22 +1,29 @@
-import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=shop-ux1';
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=trade-layout2';
-import {dailyOffer} from './shop-demo.mjs?v=trade-layout2';
-import { addToCart } from './cart.js?v=shop-ux1';
-import { catalog } from './catalog-snapshot.mjs?v=config2';
-import { loadCatalog } from './catalog-data.mjs?v=prices1';
-import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=config2';
+import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=shop-fix3';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=shop-fix3';
+import {dailyOffer} from './shop-demo.mjs?v=shop-fix3';
+import { addToCart } from './cart.js?v=shop-fix3';
+import { catalog } from './catalog-snapshot.mjs?v=shop-fix3';
+import { loadCatalog } from './catalog-data.mjs?v=shop-fix3';
+import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=shop-fix3';
 const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
 const searchFields=[search,$('#model-search'),$('#mobile-model-search')].filter(Boolean);
-const storageLabel=n=>n===1024?'1 ТБ':`${n} ГБ`;
+const storageLabel=n=>n>=1024?`${n/1024} ТБ`:`${n} ГБ`;
 const priceBounds=catalogPriceBounds(products);
 const priceFields=[$('#price-min'),$('#price-max')],rangeFields=[$('#price-min-range'),$('#price-max-range')];
 for(const el of [...priceFields,...rangeFields]){el.min=String(priceBounds.min);el.max=String(priceBounds.max);}
+function paintRange(){
+ const low=100*(Number(rangeFields[0].value)-priceBounds.min)/(priceBounds.max-priceBounds.min);
+ const high=100*(Number(rangeFields[1].value)-priceBounds.min)/(priceBounds.max-priceBounds.min);
+ const rail=$('.price-range');rail.style.setProperty('--range-low',`${low}%`);rail.style.setProperty('--range-high',`${high}%`);
+ rangeFields[0].style.zIndex=low>95?'4':'2';
+}
 function normalizePrices(){
  const values=normalizePriceRange(priceFields[0].value,priceFields[1].value,priceBounds);
  values.forEach((value,i)=>{priceFields[i].value=String(value);rangeFields[i].value=String(value);});
 }
 function filterCards(){
+ paintRange();
  const query=search.value.trim(),trade=readTradeSelection();
  const matches=selectCatalogProducts(products,{query,generation:$('#filter-generation').value,series:$('#filter-series').value,min:priceFields[0].value,max:priceFields[1].value,sort:$('#catalog-sort').value});
  const visible=new Set(matches.map(p=>p.id));
@@ -54,10 +61,17 @@ $('#model-reset').addEventListener('click',()=>{
 $('#catalog-trade-clear').addEventListener('click',()=>saveTradeSelection(null));
 window.addEventListener('trade-selection-change',filterCards);
 window.addEventListener('exchange-catalog-reset',()=>$('#model-reset').click());
+let toastTimer;
+function showCartToast(message){
+ clearTimeout(toastTimer);$('#catalog-added-text').textContent=message;$('#catalog-added').hidden=false;
+ toastTimer=setTimeout(()=>$('#catalog-added').hidden=true,6500);
+}
+$('#catalog-added-close').addEventListener('click',()=>{$('#catalog-added').hidden=true;clearTimeout(toastTimer);});
+window.addEventListener('cart-add-failed',event=>showCartToast(event.detail));
 window.addEventListener('cart-product-added',event=>{
  const config=event.detail,trade=readTradeSelection();
+ showCartToast(`Товар додано в кошик: ${config.name}.`);
  if(trade){window.dispatchEvent(new CustomEvent('exchange-target-select',{detail:config.key}));location.hash='cart-exchange';requestAnimationFrame(()=>$('#cart-exchange').scrollIntoView({block:'start',behavior:'instant'}));}
- else {$('#catalog-added').hidden=false;$('#catalog-added').textContent=`Додано: ${config.name}. Переглянути вибір можна в кошику.`;}
 });
 let displayedOfferDay='';
 function renderCatalogOffer(){const offer=dailyOffer();if(displayedOfferDay===offer.day)return;displayedOfferDay=offer.day;$('#catalog-offer-title').textContent=offer.title;$('#catalog-offer-description').textContent=offer.description;}
