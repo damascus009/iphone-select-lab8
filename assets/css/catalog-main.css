@@ -127,3 +127,6 @@ body button:disabled,:is(#cart,#trade-form,#config-form,#feedbackForm) button:di
 .catalog-toast p{margin:0;overflow-wrap:anywhere}.catalog-toast a{color:var(--color-accent);font-weight:700;white-space:nowrap;text-decoration:underline}.catalog-toast button{min-width:44px;min-height:44px;font-size:1.5rem;border:1px solid var(--color-border);border-radius:50%}
 .concept-container{max-width:1280px;margin:auto;padding:0 2rem 2rem;min-width:0}.concept-details{border:1px solid var(--color-border);border-radius:1.25rem;background:var(--color-card);padding:1.25rem}.concept-details>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}.concept-details .featured-phone{margin-top:1rem}.concept-details>p{margin-top:1rem;line-height:1.7}.concept-details .concept-editorial{margin-top:2rem}
 @media(max-width:639px){.catalog-toast{grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:.75rem;bottom:6rem}.catalog-toast a{grid-column:1}.catalog-toast button{grid-column:2;grid-row:1/3}.concept-container{padding:0 1rem 1.5rem}}
+.price-range input:focus-visible{outline:none;box-shadow:none}
+header [data-model-picker],header a[href="#models"]{white-space:nowrap}
+@media(min-width:1280px) and (max-width:1439px){header nav[aria-label="Основна навігація"]{gap:.6rem;font-size:.8rem}header [data-model-picker]{padding-left:.75rem;padding-right:.75rem}}
