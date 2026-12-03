@@ -130,3 +130,7 @@ body button:disabled,:is(#cart,#trade-form,#config-form,#feedbackForm) button:di
 .price-range input:focus-visible{outline:none;box-shadow:none}
 header [data-model-picker],header a[href="#models"]{white-space:nowrap}
 @media(min-width:1280px) and (max-width:1439px){header nav[aria-label="Основна навігація"]{gap:.6rem;font-size:.8rem}header [data-model-picker]{padding-left:.75rem;padding-right:.75rem}}
+
+/* Keep notifications attached to the viewport, outside section containment. */
+#catalog-added{bottom:max(12px,env(safe-area-inset-bottom));margin:0}
+body:has(#catalog-added:not([hidden])) .shop-cart-bar{visibility:hidden;pointer-events:none}
