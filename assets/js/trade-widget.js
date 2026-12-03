@@ -76,6 +76,7 @@ if (form) {
     window.dispatchEvent(new CustomEvent('exchange-catalog-reset'));
     location.hash = 'models';
     const heading=document.querySelector('#models-title');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+    requestAnimationFrame(()=>document.querySelector('#models').scrollIntoView({block:'start',behavior:'instant'}));
   });
   window.addEventListener('trade-selection-change', () => {
     if (!readTradeSelection()) {

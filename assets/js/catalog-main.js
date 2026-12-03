@@ -56,7 +56,7 @@ window.addEventListener('trade-selection-change',filterCards);
 window.addEventListener('exchange-catalog-reset',()=>$('#model-reset').click());
 window.addEventListener('cart-product-added',event=>{
  const config=event.detail,trade=readTradeSelection();
- if(trade){window.dispatchEvent(new CustomEvent('exchange-target-select',{detail:config.key}));location.hash='cart-exchange';}
+ if(trade){window.dispatchEvent(new CustomEvent('exchange-target-select',{detail:config.key}));location.hash='cart-exchange';requestAnimationFrame(()=>$('#cart-exchange').scrollIntoView({block:'start',behavior:'instant'}));}
  else {$('#catalog-added').hidden=false;$('#catalog-added').textContent=`Додано: ${config.name}. Переглянути вибір можна в кошику.`;}
 });
 let displayedOfferDay='';
