@@ -1,4 +1,7 @@
-import { addToCart } from './cart.js?v=trade-layout2';
+import {catalogPriceBounds,normalizePriceRange,selectCatalogProducts} from './catalog-filters.mjs?v=shop-ux1';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=trade-layout2';
+import {dailyOffer} from './shop-demo.mjs?v=trade-layout2';
+import { addToCart } from './cart.js?v=shop-ux1';
 import { catalog } from './catalog-snapshot.mjs?v=config2';
 import { loadCatalog } from './catalog-data.mjs?v=prices1';
 import { formatPrice,calculateConfiguration,accessories } from './pricing.mjs?v=config2';
@@ -6,23 +9,63 @@ const $=selector=>document.querySelector(selector), products=catalog.products;
 const search=$('#catalog-model-search');
 const searchFields=[search,$('#model-search'),$('#mobile-model-search')].filter(Boolean);
 const storageLabel=n=>n===1024?'1 ТБ':`${n} ГБ`;
+const priceBounds=catalogPriceBounds(products);
+const priceFields=[$('#price-min'),$('#price-max')],rangeFields=[$('#price-min-range'),$('#price-max-range')];
+for(const el of [...priceFields,...rangeFields]){el.min=String(priceBounds.min);el.max=String(priceBounds.max);}
+function normalizePrices(){
+ const values=normalizePriceRange(priceFields[0].value,priceFields[1].value,priceBounds);
+ values.forEach((value,i)=>{priceFields[i].value=String(value);rangeFields[i].value=String(value);});
+}
 function filterCards(){
- const query=search.value.trim().toLocaleLowerCase('uk');let count=0;
- const conceptVisible='iphone 18 pro'.includes(query);
- $('#iphone18-featured').hidden=!conceptVisible;
- for(const p of products){const visible=p.name.toLocaleLowerCase('uk').includes(query);
-  document.querySelector(`[data-product-id="${p.id}"]`).hidden=!visible;
-  document.querySelector(`[data-compare-model="${p.id}"]`).hidden=!visible;
-  if(visible)count++;
+ const query=search.value.trim(),trade=readTradeSelection();
+ const matches=selectCatalogProducts(products,{query,generation:$('#filter-generation').value,series:$('#filter-series').value,min:priceFields[0].value,max:priceFields[1].value,sort:$('#catalog-sort').value});
+ const visible=new Set(matches.map(p=>p.id));
+ for(const p of products){
+  const card=document.querySelector(`[data-product-id="${p.id}"]`);card.hidden=!visible.has(p.id);
+  // Comparison stays complete: catalog filters must not hide comparison rows.
+  let topup=card.querySelector('.catalog-topup');
+  if(!topup){topup=document.createElement('p');topup.className='catalog-topup';card.querySelector('.model-price').after(topup);}
+  topup.hidden=!trade;
+  topup.textContent=trade?`З вашим iPhone: доплата від ${formatPrice(Math.max(0,p.price-trade.amount))}`:'';
+  card.querySelector('[data-add-cart]').firstChild.textContent=trade?'Обміняти':'У кошик';
  }
- $('#previous-models-heading').hidden=count===0;
- $('#search-empty').classList.toggle('hidden',count!==0||conceptVisible);
- $('#catalog-status').textContent=`Моделей знайдено: ${conceptVisible?'концепт iPhone 18 Pro та ':''}${count} (попередні покоління).`;
- const selected=products.find(p=>p.name.toLocaleLowerCase('uk')===query);
+ for(const p of matches)$('#model-grid').append(document.querySelector(`[data-product-id="${p.id}"]`));
+ $('#search-empty').classList.toggle('hidden',matches.length!==0);
+ $('#catalog-result-count').textContent=`Знайдено: ${matches.length} з ${products.length} моделей`;
+ $('#catalog-status').textContent=matches.length?'Ціни вказані для базової комплектації. Колір, пам’ять та аксесуар можна змінити в конфігураторі.':'Змініть ціну або скиньте фільтри, щоб побачити інші моделі.';
+ $('#concept-search-link').hidden=!(query&&'iphone 18 pro'.includes(query.toLocaleLowerCase('uk')));
+ $('#catalog-trade-banner').hidden=!trade;
+ if(trade)$('#catalog-trade-label').textContent=`Ваш ${trade.name}: зараховуємо ${formatPrice(trade.amount)}`;
+ const selected=products.find(p=>p.name.toLocaleLowerCase('uk')===query.toLocaleLowerCase('uk'));
  if(selected){$('#config-model').value=selected.id;updateConfigModel();}
 }
 for(const field of searchFields)for(const event of ['input','change'])field.addEventListener(event,()=>{for(const other of searchFields)if(other!==field)other.value=field.value;filterCards();});
-$('#model-reset').addEventListener('click',()=>{searchFields.forEach(field=>field.value='');filterCards();search.focus();});
+for(const el of priceFields){el.addEventListener('input',filterCards);el.addEventListener('change',()=>{normalizePrices();filterCards();});}
+rangeFields.forEach((el,i)=>el.addEventListener('input',()=>{
+ priceFields[i].value=el.value;
+ if(Number(rangeFields[0].value)>Number(rangeFields[1].value)){rangeFields[1-i].value=el.value;priceFields[1-i].value=el.value;}
+ filterCards();
+}));
+for(const id of ['filter-generation','filter-series','catalog-sort'])$('#'+id).addEventListener('change',filterCards);
+$('#model-reset').addEventListener('click',()=>{
+ searchFields.forEach(field=>field.value='');$('#filter-generation').value='';$('#filter-series').value='';$('#catalog-sort').value='default';
+ priceFields[0].value=String(priceBounds.min);priceFields[1].value=String(priceBounds.max);normalizePrices();filterCards();search.focus();
+});
+$('#catalog-trade-clear').addEventListener('click',()=>saveTradeSelection(null));
+window.addEventListener('trade-selection-change',filterCards);
+window.addEventListener('exchange-catalog-reset',()=>$('#model-reset').click());
+window.addEventListener('cart-product-added',event=>{
+ const config=event.detail,trade=readTradeSelection();
+ if(trade){window.dispatchEvent(new CustomEvent('exchange-target-select',{detail:config.key}));location.hash='cart-exchange';}
+ else {$('#catalog-added').hidden=false;$('#catalog-added').textContent=`Додано: ${config.name}. Переглянути вибір можна в кошику.`;}
+});
+let displayedOfferDay='';
+function renderCatalogOffer(){const offer=dailyOffer();if(displayedOfferDay===offer.day)return;displayedOfferDay=offer.day;$('#catalog-offer-title').textContent=offer.title;$('#catalog-offer-description').textContent=offer.description;}
+renderCatalogOffer();setInterval(renderCatalogOffer,30000);
+// Collapse the filter panel on phones; retain its state until the breakpoint changes.
+const mobileFilters=matchMedia('(max-width: 767px)');
+const syncFilterPanel=()=>{$('#catalog-filter-panel').open=!mobileFilters.matches;};
+mobileFilters.addEventListener('change',syncFilterPanel);syncFilterPanel();
 function options(select,values,label=String){select.replaceChildren(...values.map(value=>new Option(label(value),String(value))));select.disabled=!values.length;}
 function updateSummary(){
  const p=products.find(p=>p.id===$('#config-model').value);
@@ -56,5 +99,5 @@ updateConfigModel();filterCards();
 // One JSON source with a generated offline copy; never silently mix catalog versions.
 loadCatalog().then(fresh=>{
  if(JSON.stringify(fresh)!==JSON.stringify(products))throw new Error('Catalog version changed');
- $('#catalog-status').textContent=`Каталог попередніх поколінь: ${fresh.length} моделей. iPhone 18 Pro представлено окремим концептом.`;
+ filterCards();
 }).catch(()=>{$('#catalog-status').textContent='Завантажено збережену версію каталогу. Оновлення з мережі недоступне.';});

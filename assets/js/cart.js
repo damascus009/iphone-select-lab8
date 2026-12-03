@@ -4,7 +4,7 @@ import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLim
 import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=config2';
 import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=trade-layout2';
 const key='iphone-select-cart-v1',list=document.querySelector('#cart-lines'),status=document.querySelector('#cart-status'),checkout=document.querySelector('#cart-checkout'),result=document.querySelector('#cart-receipt');
-let cart={},exchangeTarget='';
+let cart={},exchangeTarget='',cartSectionVisible=false;
 const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
 const write=(key,value)=>{try{localStorage.setItem(key,value);return true;}catch{return false;}};
 let appliedDay=read('iphone-select-offer-applied')||'',seenDay=read('iphone-select-offer-seen')||'';
@@ -42,6 +42,8 @@ function render(){
  document.querySelector('#daily-offer-description').textContent=totals.offer.description;
  if(!total){const empty=document.createElement('li');empty.textContent='Кошик порожній. Оберіть модель у каталозі.';list.append(empty);}
  renderExchange();
+ const bar=document.querySelector('#shop-cart-bar');
+ if(bar){bar.hidden=!total||cartSectionVisible;document.querySelector('#shop-cart-summary').textContent=`У кошику: ${total} шт. · ${formatPrice(totals.total)}`;}
 }
 function update(id,quantity){
  const reason=cartLimitMessage(cart,id,quantity);
@@ -52,7 +54,8 @@ function update(id,quantity){
 }
 export function addToCart(id,selection){
  let config;try{config=calculateConfiguration(id,selection);}catch{return;}
- if(update(config.key,(cart[config.key]||0)+1))status.textContent='Додано: '+config.name+', '+configurationDescription(config);
+ if(update(config.key,(cart[config.key]||0)+1)){status.textContent='Додано: '+config.name+', '+configurationDescription(config);window.dispatchEvent(new CustomEvent('cart-product-added',{detail:config}));return config;}
+ return null;
 }
 document.querySelectorAll('[data-add-cart]').forEach(button=>button.addEventListener('click',()=>addToCart(button.closest('[data-product-id]').dataset.productId)));
 checkout?.addEventListener('click',()=>{
@@ -86,6 +89,7 @@ function renderExchange(){
   note.textContent=!trade?'Збережи оцінку кнопкою «Використати оцінку для обміну» у Trade-in.':!entries.length?'Додай бажаний iPhone із каталогу або конфігуратора у кошик.':'Вибери товар, щоб побачити доплату.';
  }
 }
+window.addEventListener('exchange-target-select',event=>{if(Object.hasOwn(cart,event.detail)){exchangeTarget=event.detail;renderExchange();}});
 document.querySelector('#exchange-target').addEventListener('change',event=>{exchangeTarget=event.target.value;renderExchange();});
 document.querySelector('#exchange-clear').addEventListener('click',()=>saveTradeSelection(null));
 window.addEventListener('trade-selection-change',renderExchange);
@@ -156,3 +160,5 @@ function renderOrder(){
 document.querySelector('#delivery-reset').addEventListener('click',()=>{order=null;write('iphone-select-demo-order','null');renderOrder();});
 renderOrder();
 setInterval(()=>{if(order&&deliveryStage(order.startedAt)!==lastOrderStage)renderOrder();},1000);
+
+if('IntersectionObserver' in window){new IntersectionObserver(entries=>{cartSectionVisible=entries[0].isIntersecting;const bar=document.querySelector('#shop-cart-bar');if(bar)bar.hidden=!cartCount(cart)||cartSectionVisible;},{threshold:0}).observe(document.querySelector('#cart'));}

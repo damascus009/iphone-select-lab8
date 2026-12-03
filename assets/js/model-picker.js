@@ -7,7 +7,7 @@ if (triggers.length) {
     { name: 'iPhone 18 Pro', id: 'iphone18-featured', note: 'Авторський концепт проєкту' },
     ...catalog.products.map(product => ({
       name: product.name, id: product.id,
-      note: `Від ${formatPrice(product.price)} · навчальна ціна`
+      note: `Від ${formatPrice(product.price)}`
     }))
   ];
   const dialog = document.createElement('dialog');
@@ -36,11 +36,13 @@ if (triggers.length) {
     dialog.close();
     const catalogSearch = document.querySelector('#catalog-model-search');
     if (!catalogSearch) return;
+    window.dispatchEvent(new CustomEvent('exchange-catalog-reset'));
     catalogSearch.value = model.name;
     catalogSearch.dispatchEvent(new Event('input', { bubbles: true }));
     const card = model.id === 'iphone18-featured'
       ? document.getElementById(model.id)
       : document.querySelector(`[data-product-id="${model.id}"]`);
+    const details=card?.closest('details');if(details)details.open=true;
     const heading = card?.querySelector('h3');
     if (heading) {
       heading.setAttribute('tabindex', '-1');
