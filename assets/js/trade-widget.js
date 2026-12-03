@@ -1,6 +1,6 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format2';
-import { catalog } from './catalog-snapshot.mjs?v=perf-format2';
-import { estimateTradeIn } from './trade-in.mjs?v=perf-format2';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format3';
+import { catalog } from './catalog-snapshot.mjs?v=perf-format3';
+import { estimateTradeIn } from './trade-in.mjs?v=perf-format3';
 
 const form = document.querySelector('#trade-form');
 if (form) {

@@ -10,7 +10,7 @@ const pickerTriggers=[...document.querySelectorAll('[data-model-picker]')];
 let pickerLoading=false;
 async function loadPicker(event){
  if(pickerLoading)return;pickerLoading=true;const trigger=event.currentTarget;
- try{await import('./model-picker.js?v=perf-format2');pickerTriggers.forEach(button=>button.removeEventListener('click',loadPicker));trigger.click();}
+ try{await import('./model-picker.js?v=perf-format3');pickerTriggers.forEach(button=>button.removeEventListener('click',loadPicker));trigger.click();}
  catch{pickerLoading=false;}
 }
 pickerTriggers.forEach(button=>button.addEventListener('click',loadPicker));

@@ -1,4 +1,4 @@
-import { catalog } from './catalog-snapshot.mjs?v=perf-format2';
+import { catalog } from './catalog-snapshot.mjs?v=perf-format3';
 
 // Prices are whole hryvnias; group digits without repeated locale initialization.
 export const formatPrice = value => `${Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')}\u00a0грн`;

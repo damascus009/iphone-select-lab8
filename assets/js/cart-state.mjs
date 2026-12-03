@@ -1,6 +1,6 @@
-import {catalog} from './catalog-snapshot.mjs?v=perf-format2';
-import {configurationForKey,configurationDescription,formatPrice} from './pricing.mjs?v=perf-format2';
-export {formatPrice} from './pricing.mjs?v=perf-format2';
+import {catalog} from './catalog-snapshot.mjs?v=perf-format3';
+import {configurationForKey,configurationDescription,formatPrice} from './pricing.mjs?v=perf-format3';
+export {formatPrice} from './pricing.mjs?v=perf-format3';
 export const PRODUCTS = Object.freeze(Object.fromEntries(catalog.products.map(p=>[p.id,p.name])));
 export const PRICES = Object.freeze(Object.fromEntries(catalog.products.map(p=>[p.id,p.price])));
 export const CART_LIMITS=Object.freeze({lines:5,perLine:3,total:10});

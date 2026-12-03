@@ -1,8 +1,8 @@
-import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format2';
-import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=perf-format2';
-import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=perf-format2';
-import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=perf-format2';
-import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=perf-format2';
+import {readTradeSelection,saveTradeSelection} from './trade-selection.mjs?v=perf-format3';
+import {exchangeQuote,exchangeReceipt,tradeDescription} from './trade-exchange.mjs?v=perf-format3';
+import {formatPrice,cartTotal,cleanCart,changeQuantity,receipt,cartCount,cartLimitMessage,CART_LIMITS} from './cart-state.mjs?v=perf-format3';
+import {calculateConfiguration,configurationForKey,configurationDescription} from './pricing.mjs?v=perf-format3';
+import {dailyOffer,offerTotals,DELIVERY_STAGES,DELIVERY_STEP_MS,deliveryStage} from './shop-demo.mjs?v=perf-format3';
 const key='iphone-select-cart-v1',list=document.querySelector('#cart-lines'),status=document.querySelector('#cart-status'),checkout=document.querySelector('#cart-checkout'),result=document.querySelector('#cart-receipt');
 let cart={},exchangeTarget='',cartSectionVisible=false;
 function syncCartBar(){const bar=document.querySelector('#shop-cart-bar');document.body.classList.toggle('has-cart-bar',!!bar&&!bar.hidden);document.body.classList.toggle('cart-target',['#cart','#cart-exchange'].includes(location.hash));}
